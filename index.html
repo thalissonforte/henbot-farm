@@ -120,7 +120,7 @@ div.minhas{display:flex;align-items:center;gap:8px;padding:8px 0}div.minhas b{fl
 .sim{min-height:48px;background:var(--destaque);color:var(--sobre);font-size:16px;font-weight:800;box-shadow:inset 0 -4px #0003}
 .ops{display:grid;grid-template-columns:repeat(auto-fit,minmax(76px,1fr));gap:6px}#vs-sons{grid-template-columns:1fr 1fr}
 .op{min-height:44px;background:var(--linha);font-size:14px;display:grid;place-items:center;gap:2px;padding:6px 4px}.op.at{background:var(--destaque);color:var(--sobre)}
-#vs-cod{width:100%;box-sizing:border-box;padding:8px;font:400 16px/1.3 ui-monospace,monospace;color:var(--tinta);background:var(--papel);border:2px solid var(--borda);border-radius:0;resize:none;word-break:break-all;-webkit-user-select:text;user-select:text}#vs-cod[hidden]{display:none}#vs-msg{margin:0;font-size:14px;line-height:1.35}#vs-teste{display:grid;gap:8px}#vs-din .op{background:var(--bom);color:var(--papel);font-size:15px;font-weight:800}#vs-din .op:active{transform:translateY(2px)}
+#vs-cod{width:100%;box-sizing:border-box;padding:8px;font:400 16px/1.3 ui-monospace,monospace;color:var(--tinta);background:var(--papel);border:2px solid var(--borda);border-radius:0;resize:none;word-break:break-all;-webkit-user-select:text;user-select:text}#vs-cod[hidden],#vs-copias[hidden]{display:none}#vs-copias{display:grid;gap:6px}#vs-msg{margin:0;font-size:14px;line-height:1.35}#vs-teste{display:grid;gap:8px}#vs-din .op{background:var(--bom);color:var(--papel);font-size:15px;font-weight:800}#vs-din .op:active{transform:translateY(2px)}
 #vs-zera{min-height:40px;font-size:13px;color:var(--fraco);text-decoration:underline}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
@@ -145,38 +145,38 @@ div.minhas{display:flex;align-items:center;gap:8px;padding:8px 0}div.minhas b{fl
 <div id="subiu" role="status" hidden><b id="sb-t"></b><span id="sb-s"></span></div>
 <div id="premio" class="fundo" role="dialog" aria-modal="true" aria-labelledby="pr-t" hidden><div id="pr-j" class="janela"><button id="pr-x" class="xis" type="button" aria-label="Escolher depois">X</button><h2 id="pr-t"></h2><p id="pr-s"></p><div id="pr-l"></div></div></div>
 <div id="encom" class="fundo" role="dialog" aria-modal="true" aria-labelledby="en-t" hidden><div id="en-j" class="janela"><button id="en-x" class="xis" type="button" aria-label="Fechar">X</button><h2 id="en-t">Encomendas</h2><p>Escolha uma e entregue no prazo</p><div id="en-l"></div></div></div>
-<div id="visual" class="fundo" role="dialog" aria-modal="true" aria-labelledby="vs-t" hidden><div class="janela"><h2 id="vs-t">Opções</h2><div id="vs-teste" hidden><h3>Dinheiro para teste</h3><div id="vs-din" class="ops"></div></div><h3>Som</h3><div id="vs-sons" class="ops"></div><h3>Câmera</h3><div id="vs-cam" class="ops"></div><h3>Jogo salvo</h3><div id="vs-jogos" class="ops"></div><div class="ops"><button id="vs-copia" class="op" type="button">Copiar progresso</button><button id="vs-cola" class="op" type="button">Colar progresso</button></div><p id="vs-msg" role="status" hidden></p><textarea id="vs-cod" rows="3" aria-label="Código do progresso" autocomplete="off" autocapitalize="off" spellcheck="false" hidden></textarea><button id="vs-usa" class="sim" type="button" hidden>Usar este progresso</button><button id="vs-ok" class="sim" type="button">Pronto</button><button id="vs-zera" type="button">Recomeçar do zero</button></div></div>
-<script src="js/01-regras.js"></script>
-<script src="js/02-loja.js"></script>
-<script src="js/03-pixel.js"></script>
-<script src="js/04-bonecos.js"></script>
-<script src="js/05-cenario.js"></script>
-<script src="js/06-futuro.js"></script>
-<script src="js/06a-lotes.js"></script>
-<script src="js/06b-som.js"></script>
-<script src="js/07-preparo.js"></script>
-<script src="js/08-vida.js"></script>
-<script src="js/09-fabrica.js"></script>
-<script src="js/09a-caminhao.js"></script>
-<script src="js/09b-voador.js"></script>
-<script src="js/09c-renda.js"></script>
-<script src="js/09d-usina.js"></script>
-<script src="js/09e-equipe.js"></script>
-<script src="js/09f-lugares.js"></script>
-<script src="js/09g-trabalho.js"></script>
-<script src="js/09h-mapa.js"></script>
-<script src="js/09i-cena.js"></script>
-<script src="js/09j-ferramentas.js"></script>
-<script src="js/09j2-gravacao.js"></script>
-<script src="js/09k-ambiente.js"></script>
-<script src="js/09l-cidade.js"></script>
-<script src="js/09m-heliporto.js"></script>
-<script src="js/10-tela.js"></script>
-<script src="js/11-painel.js"></script>
-<script src="js/12-controles.js"></script>
-<script src="js/12a-nivel.js"></script>
-<script src="js/13-metas.js"></script>
-<script src="js/14-salvar.js"></script>
-<script src="js/15-inicio.js"></script>
+<div id="visual" class="fundo" role="dialog" aria-modal="true" aria-labelledby="vs-t" hidden><div class="janela"><h2 id="vs-t">Opções</h2><div id="vs-teste" hidden><h3>Dinheiro para teste</h3><div id="vs-din" class="ops"></div></div><h3>Som</h3><div id="vs-sons" class="ops"></div><h3>Câmera</h3><div id="vs-cam" class="ops"></div><h3>Jogo salvo</h3><div id="vs-jogos" class="ops"></div><div class="ops"><button id="vs-copia" class="op" type="button">Copiar progresso</button><button id="vs-cola" class="op" type="button">Colar progresso</button><button id="vs-volta" class="op" type="button" hidden>Voltar a uma cópia</button></div><p id="vs-msg" role="status" hidden></p><textarea id="vs-cod" rows="3" aria-label="Código do progresso" autocomplete="off" autocapitalize="off" spellcheck="false" hidden></textarea><div id="vs-copias" hidden></div><button id="vs-usa" class="sim" type="button" hidden>Usar este progresso</button><button id="vs-ok" class="sim" type="button">Pronto</button><button id="vs-zera" type="button">Recomeçar do zero</button></div></div>
+<script src="js/01-regras.js?v=b924944b"></script>
+<script src="js/02-loja.js?v=b924944b"></script>
+<script src="js/03-pixel.js?v=b924944b"></script>
+<script src="js/04-bonecos.js?v=b924944b"></script>
+<script src="js/05-cenario.js?v=b924944b"></script>
+<script src="js/06-futuro.js?v=b924944b"></script>
+<script src="js/06a-lotes.js?v=b924944b"></script>
+<script src="js/06b-som.js?v=b924944b"></script>
+<script src="js/07-preparo.js?v=b924944b"></script>
+<script src="js/08-vida.js?v=b924944b"></script>
+<script src="js/09-fabrica.js?v=b924944b"></script>
+<script src="js/09a-caminhao.js?v=b924944b"></script>
+<script src="js/09b-voador.js?v=b924944b"></script>
+<script src="js/09c-renda.js?v=b924944b"></script>
+<script src="js/09d-usina.js?v=b924944b"></script>
+<script src="js/09e-equipe.js?v=b924944b"></script>
+<script src="js/09f-lugares.js?v=b924944b"></script>
+<script src="js/09g-trabalho.js?v=b924944b"></script>
+<script src="js/09h-mapa.js?v=b924944b"></script>
+<script src="js/09i-cena.js?v=b924944b"></script>
+<script src="js/09j-ferramentas.js?v=b924944b"></script>
+<script src="js/09j2-gravacao.js?v=b924944b"></script>
+<script src="js/09k-ambiente.js?v=b924944b"></script>
+<script src="js/09l-cidade.js?v=b924944b"></script>
+<script src="js/09m-heliporto.js?v=b924944b"></script>
+<script src="js/10-tela.js?v=b924944b"></script>
+<script src="js/11-painel.js?v=b924944b"></script>
+<script src="js/12-controles.js?v=b924944b"></script>
+<script src="js/12a-nivel.js?v=b924944b"></script>
+<script src="js/13-metas.js?v=b924944b"></script>
+<script src="js/14-salvar.js?v=b924944b"></script>
+<script src="js/15-inicio.js?v=b924944b"></script>
 </body>
 </html>

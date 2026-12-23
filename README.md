@@ -38,7 +38,8 @@ O jogo salva sozinho no navegador, a cada 5 segundos. Não há servidor, conta n
 
 - Em outro navegador ou aparelho, a granja começa do zero. Para levar a sua, abra o menu Aa e use **Copiar progresso** e **Colar progresso**.
 - Aba anônima e limpeza dos dados do navegador apagam o progresso.
-- **No iPhone,** o Safari pode apagar os dados de sites sem uso por 7 dias. Para evitar isso, toque em Compartilhar e em Adicionar à Tela de Início, e jogue sempre por esse ícone.
+- **Atualizações não apagam a granja.** Antes de cada versão nova, o jogo guarda uma cópia. Ela fica em Aa, **Voltar a uma cópia**, junto com uma cópia por dia.
+- **No iPhone,** o Safari pode apagar os dados de sites sem uso por 7 dias. Para evitar isso, use Compartilhar e Adicionar à Tela de Início. O ícone guarda um jogo separado do Safari: use **Copiar progresso** antes e **Colar progresso** ao abrir por ele.
 
 ## Tecnologia
 
