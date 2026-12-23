@@ -122,6 +122,8 @@ function pessoa(o, lado, q, carrega) {
     for (const X of [10, 16]) { b.r(X, h + 8, 4, 3, '#ffffff'); b.r(X, h + 8, 2, 3, '#2a1d2a'); b.r(X, h + 7, 4, 1, '#2a1d2a'); b.r(X, h + 5, 4, 1, Hs); }
     b.r(13, h + 11, 2, 1, Ps); b.p(12, h + 10, Ps); b.r(12, h + 14, 4, 1, esc(P, .5)); b.p(16, h + 13, esc(P, .5));
     b.r(21, h + 8, 3, 4, P); b.r(22, h + 9, 1, 2, esc(P, .4));
+    /* bandido: faixa preta nos olhos e lenço do nariz para baixo */
+    if (o.mascara) { const m = '#15161f'; b.r(9, h + 5, 17, 3, m); b.r(9, h + 11, 17, 6, m); b.r(10, h + 17, 13, 1, m); b.r(9, h + 7, 1, 5, m); b.r(14, h + 7, 2, 4, m); b.r(20, h + 7, 6, 4, m); b.r(11, h + 13, 9, 1, '#343748'); b.apaga(9, h + 16); b.apaga(25, h + 16); }
     if (o.barba) { b.r(10, h + 13, 14, 5, H); b.r(12, h + 14, 4, 1, '#b3564f'); }
     b.r(9, h - 2, 17, 6, H); b.r(20, h + 4, 6, 4, H); b.r(23, h + 4, 3, 9, H); b.r(24, h - 1, 2, 13, Hs); b.r(11, h - 2, 6, 1, Hl); b.r(10, h - 1, 8, 1, Hl); b.r(9, h + 4, 2, 2, H);
     if (o.estilo === 'longo') { b.r(22, h + 6, 5, 16, H); b.r(25, h + 6, 2, 16, Hs); }

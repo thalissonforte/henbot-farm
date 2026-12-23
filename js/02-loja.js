@@ -35,7 +35,17 @@ const LOJA = [
   { aba: 'Cidade', se: () => S.cidade, itens: [
     { id: 'vitrine', nome: 'Vitrine de luxo', faz: 'Cada ônibus paga mais', dica: 'Aumenta quanto os passageiros pagam pelo que levam da vitrine.', v: [45, 60, 80, 105], p: [1400000, 4500000, 12000000], mostra: pct(45) },
     { id: 'onibus', nome: 'Linha de ônibus', faz: 'O ônibus passa mais vezes', dica: 'Diminui o tempo entre um ônibus e outro.', v: [60, 45, 32], p: [2000000, 7000000], mostra: v => v + ' s' },
-    { id: 'prat', nome: 'Vitrine maior', faz: 'Cabem mais produtos', dica: 'Guarda mais ovos e pintinhos, para já deixar pronto o próximo ônibus.', v: [40, 70, 120], p: [1000000, 3500000], mostra: v => v + ' de cada' }] }
+    { id: 'prat', nome: 'Vitrine maior', faz: 'Cabem mais produtos', dica: 'Guarda mais ovos e pintinhos, para já deixar pronto o próximo ônibus.', v: [40, 70, 120], p: [1000000, 3500000], mostra: v => v + ' de cada' }] },
+  { aba: 'Central', se: () => S.data, itens: [
+    { id: 'proc', nome: 'Processadores', faz: 'Os servidores geram dados mais rápido', dica: 'O tempo que os servidores levam para fazer cada dado.', v: [4, 3.2, 2.5, 2], p: [9000000, 28000000, 65000000], mostra: v => virg(v, 1) + ' s' },
+    { id: 'maleta', nome: 'Maleta de dados', faz: 'Você leva mais dados', dica: 'Menos idas e voltas entre os cantos da Central.', v: [4, 7, 10, 15], p: [6000000, 20000000, 48000000], mostra: v => v + ' dados' },
+    { id: 'fogo', nome: 'Combustível', nome2: 'Combustível', faz: 'Cada teste de foguete paga mais', dica: 'O dinheiro que cai quando o foguete chega lá em cima.', v: [1, 1.2, 1.45, 1.75], p: [12000000, 36000000, 80000000], mostra: pct(1) },
+    { id: 'radio', nome: 'Rádio do vigia', faz: 'A ordem geral dura mais', dica: 'Quantos segundos a equipe inteira trabalha em dobro.', v: [30, 40, 50, 60], p: [10000000, 30000000, 70000000], mostra: v => v + ' s', falta: () => !S.data.ops && 'Abra as Operações' }] },
+  { aba: 'Laboratório', se: () => S.lab, itens: [
+    { id: 'capsula', nome: 'Cápsula melhor', faz: 'Cada fusão gasta menos dados', dica: 'Diminui os dados que a cápsula precisa para juntar duas galinhas.', v: [1, .85, .7, .55], p: [15000000, 40000000, 90000000], mostra: pct(1) },
+    { id: 'genes', nome: 'Genética', faz: 'Nascem mais galinhas raras', dica: 'Aumenta a chance de nascer uma galinha rara, épica ou lendária.', v: [1, 1.5, 2.1, 3], p: [18000000, 45000000, 95000000], mostra: pct(1) },
+    { id: 'aula', nome: 'Professor robô', faz: 'Galinha treinada rende mais', dica: 'Quanto cada galinha treinada soma à renda da granja.', v: [.02, .03, .04, .05], p: [20000000, 50000000, 100000000], mostra: v => '+' + Math.round(v * 100) + '% cada', falta: () => !S.lab.esc && 'Abra a Escola' },
+    { id: 'traje', nome: 'Traje espacial', faz: 'A faixa verde fica maior', dica: 'No simulador lunar, fica mais fácil acertar a hora.', v: [1, 1.25, 1.5], p: [12000000, 35000000], mostra: pct(1), falta: () => !S.lab.sim && 'Abra o Simulador' }] }
 ];
 const ITEM = {}; for (const a of LOJA) for (const i of a.itens) { ITEM[i.id] = i; S.n[i.id] = 0; i.base = i.p.length; }
 /* a fábrica traz níveis novos e nomes modernos para os itens antigos */

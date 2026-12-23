@@ -11,7 +11,7 @@ function abreUsina() { S.usina = Array(USINA.quantas).fill(1); abreLote('usina')
 let tB = 0;
 function usina(dt) {
   for (const t in S.turbo) S.turbo[t] = Math.max(0, S.turbo[t] - dt); if (!S.usina) return; tB -= dt;
-  for (let i = 0; i < USINA.quantas; i++) S.usina[i] = Math.min(1, S.usina[i] + dt / USINA.carga);
+  if (!parou('usina')) for (let i = 0; i < USINA.quantas; i++) S.usina[i] = Math.min(1, S.usina[i] + dt / USINA.carga);
   if (S.bat < USINA.leva && tB <= 0 && dentro(eu, USINA.bat, .2)) { const i = S.usina.findIndex(c => c >= 1); if (i >= 0) { S.usina[i] = 0; S.bat++; som('bateria'); tB = .35; voa(A.bateria, pos(...USINA.base(i), 12), pos(eu.x, eu.y, 50), null, .3, 20); } }
   if (S.bat > 0 && tB <= 0) for (const t of tomadas()) if (S.turbo[t] < USINA.max - USINA.dura + 1 && dentro(eu, TOMADAS[t], .2)) {
     const z = meioDe(TOMADAS[t]); S.bat--; S.usadas++; som('turbo'); S.turbo[t] = Math.min(USINA.max, S.turbo[t] + USINA.dura); tB = .5; voa(A.bateria, pos(eu.x, eu.y, 50), pos(z.x, z.y, 4), null, .25, 16);

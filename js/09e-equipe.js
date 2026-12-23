@@ -3,15 +3,17 @@
 const POSTOS = {
   galinhas: { nome: 'Galinhas', faz: 'Dá milho às galinhas', ic: 'gal' }, coleta: { nome: 'Coleta', faz: 'Junta e entrega ovos', ic: 'chip' }, balcao: { nome: 'Balcão', faz: 'Atende os clientes', ic: 'balcao' },
   fabrica: { nome: 'Fábrica', faz: 'Cuida das incubadoras', ic: 'incub', fase: 2 }, caminhao: { nome: 'Caminhão', faz: 'Carrega os pintinhos', ic: 'bau', fase: 2 },
-  cidade: { nome: 'Loja da cidade', faz: 'Repõe a vitrine', ic: 'loja', se: () => S.cidade, abre: 'Abre com a loja' }, heli: { nome: 'Heliporto', faz: 'Ajuda nas encomendas', ic: 'drone', se: () => S.heli, abre: 'Abre com o heliporto' }
+  cidade: { nome: 'Loja da cidade', faz: 'Repõe a vitrine', ic: 'loja', se: () => S.cidade, abre: 'Abre com a loja' }, heli: { nome: 'Heliporto', faz: 'Ajuda nas encomendas', ic: 'drone', se: () => S.heli, abre: 'Abre com o heliporto' },
+  data: { nome: 'Central', faz: 'Leva dados aos foguetes', ic: 'dados', se: () => S.data, abre: 'Abre com a central' },
+  lab: { nome: 'Laboratório', faz: 'Faz dados para a cápsula', ic: 'lab', se: () => S.lab, abre: 'Abre com o laboratório' }
 };
 const postos = () => Object.keys(POSTOS).filter(p => POSTOS[p].se ? POSTOS[p].se() : !POSTOS[p].fase || S.fase >= POSTOS[p].fase);
 /* cada pessoa tem uma eficácia só, igual em qualquer área: ef = parte da renda da granja que ela soma. a ferramenta da área aumenta isso */
 const NOMES = ['Bento', 'Rosa', 'Lia', 'Téo', 'Jade', 'Nina', 'Caio', 'Dora', 'Igor', 'Malu', 'Otto', 'Vera', 'Beto', 'Cora', 'Davi', 'Elis', 'Gael', 'Iara', 'Joca', 'Luna', 'Noel', 'Olga', 'Raul', 'Sara', 'Tito', 'Zeca', 'Ana', 'Enzo', 'Flora', 'Hugo', 'Ivo', 'Lara', 'Mel', 'Nico', 'Pilar', 'Rui'];
 /* quem chega depois é melhor: a n-ésima pessoa. o crescimento diminui, mas nunca para, para sempre valer a pena trocar */
 const eficacia = n => (n < 14 ? .045 * Math.pow(1.165, n) : .38 + .02 * (n - 14)) * sorte(.95, 1.06), PRAZO = 300;
-const forca = (p, posto) => p.ef * (1 + .3 * nivF(posto)), quemEsta = posto => S.pess.find(p => p.posto === posto);
-const robosC = () => S.bots.reduce((a, b) => a + (b.p ? 0 : 1), 0), folha = () => S.pess.reduce((a, p) => a + (p.posto ? p.sal : 0), 0);
+const forca = (p, posto) => p.ef * (1 + (parou('oficina') ? 0 : .3 * nivF(posto))), quemEsta = posto => S.pess.find(p => p.posto === posto);
+const robosC = () => S.bots.reduce((a, b) => a + (b.p ? 0 : 1), 0), folha = () => S.pess.reduce((a, p) => a + (p.posto && !parouPosto(p.posto) ? p.sal : 0), 0);
 /* quanto a pessoa rende por segundo nesta área. o salário é combinado abaixo disso e não muda: nunca dá prejuízo */
 const retorno = (p, posto) => forca(p, posto) * taxaBase();
 /* espera: um canto na calçada, fora do quintal, com banco e placa. três lugares na frente e o resto atrás */
@@ -31,12 +33,12 @@ function dispensaBot(p) { const i = S.bots.findIndex(b => b.p === p); if (i >= 0
 function vaiEmbora(p) { dispensaBot(p); const i = S.pess.indexOf(p); if (i >= 0) S.pess.splice(i, 1); const q = { cor: p.cor, x: p.x, y: p.y, face: 'f', esp: false, passo: 0, cam: null, via: [[-15, CALCADA]] }; if (p.x > 0 || p.y < 13.8) { vaiA(q, 12.55, 15.2); q.via.unshift([12.55, CALCADA]); } else q.via.unshift([p.x, CALCADA]); S.saem.push(q); }
 function quemSai(dt) { for (const p of S.saem) { if (!segue(p, dt, 5)) continue; const al = p.via.shift(); if (al) p.cam = [{ x: al[0], y: al[1] }]; else p.fim = 1; } S.saem = S.saem.filter(p => !p.fim); }
 /* onde cada um aparece ao abrir o jogo salvo. o trabalho em si está em 09g-trabalho.js */
-const LOCAL = { galinhas: () => S.poleiro ? [sorte(3, 12), -4.6] : [sorte(2.5, 13), sorte(5.5, 11.5)], balcao: () => [12.3, 14.3], fabrica: () => [sorte(18.4, 21.8), 6.35], caminhao: () => [sorte(20.8, 25), 12.6], cidade: () => [sorte(36, 41), 15.2], heli: () => [sorte(-8, -4), -1.8] };
+const LOCAL = { galinhas: () => S.poleiro ? [sorte(3, 12), -4.6] : [sorte(2.5, 13), sorte(5.5, 11.5)], balcao: () => [12.3, 14.3], fabrica: () => [sorte(18.4, 21.8), 6.35], caminhao: () => [sorte(20.8, 25), 12.6], cidade: () => [sorte(36, 41), 15.2], heli: () => [sorte(-8, -4), -1.8], data: () => [40.6, -11], lab: () => [...LAB.cientista] };
 let tPaga2 = 60, tCand = 8;
 function equipe(dt) {
   /* cada um entrega o que rendeu de tempos em tempos, e o salário sai uma vez por minuto. rende sempre mais do que custa */
-  for (const p of S.pess) if (p.posto && !p.via.length) { p.tr = (p.tr === undefined ? sorte(2, 8) : p.tr) - dt; p.junta = (p.junta || 0) + dt * (p.anima > 0 ? 2 : 1); if (p.tr <= 0) { p.tr = 8; const v = Math.floor(retorno(p, p.posto) * p.junta), q = ondeEsta(p); if (v > 0) { p.junta = 0; p.feito = (p.feito || 0) + v; S.din += v; S.total += v; S.txt.push({ x: q.x, y: q.y, z: 58, v: 0, s: '+$' + dinheiro(v), cor: '#a8ff9e', k: .8 }); } } }
-  if ((tPaga2 -= dt) <= 0) { tPaga2 = 60; for (const p of S.pess) if (p.posto) S.din = Math.max(0, S.din - p.sal); }
+  for (const p of S.pess) if (p.posto && !p.via.length && !parouPosto(p.posto)) { p.tr = (p.tr === undefined ? sorte(2, 8) : p.tr) - dt; p.junta = (p.junta || 0) + dt * (p.anima > 0 ? 2 : 1); if (p.tr <= 0) { p.tr = 8; const v = Math.floor(retorno(p, p.posto) * p.junta), q = ondeEsta(p); if (v > 0) { p.junta = 0; p.feito = (p.feito || 0) + v; S.din += v; S.total += v; S.txt.push({ x: q.x, y: q.y, z: 58, v: 0, s: '+$' + dinheiro(v), cor: '#a8ff9e', k: .8 }); } } }
+  if ((tPaga2 -= dt) <= 0) { tPaga2 = 60; for (const p of S.pess) if (p.posto && !parouPosto(p.posto)) S.din = Math.max(0, S.din - p.sal); }
   /* depois do primeiro cliente 100% robô, chega gente nova de tempos em tempos. no máximo três esperando, cada um com 5 minutos de paciência */
   if ((tCand -= dt) <= 0) { tCand = 5; if (S.gente.some(q => q.est > 3) && S.pess.filter(p => !p.posto).length < 3) {
     tCand = sorte(75, 110); const livre_ = PAL.map((_, i) => i).filter(i => !S.pess.some(p => p.cor === i)), c = S.cli.find(k => !k.vai && k.p.est > 3 && !k.p.passa && livre_.includes(k.p.outro === undefined ? k.p.cor : k.p.outro));
@@ -46,7 +48,7 @@ function equipe(dt) {
   quemSai(dt);
   let fila = 0; for (const p of S.pess) {
     if (p.posto && S.bots.some(b => b.p === p)) continue;
-    if (p.posto && !p.via.length) { TAREFA[p.posto](p, dt); continue; }
+    if (p.posto && !p.via.length) { if (vaiVer(p, S.pess.indexOf(p), dt)) continue; if (parouPosto(p.posto)) { p.passo = 0; p.usa = 0; p.faz = 'Esperando o conserto'; } else TAREFA[p.posto](p, dt); continue; }
     if (!p.posto && p.cam && p.cam.length) { segue(p, dt, 3.6); continue; }
     p.t -= dt; let al = p.via[0]; if (!al) al = naEspera(fila++);
     const d = Math.hypot(al[0] - p.x, al[1] - p.y); if (d < .12) { p.passo = 0; if (p.via.length) { p.via.shift(); if (p.posto === 'coleta' && !p.via.length) viraBot(p); } else { p.face = 'f'; p.esp = true; } continue; }

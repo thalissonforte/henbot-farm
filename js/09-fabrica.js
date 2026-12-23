@@ -36,7 +36,7 @@ function fabrica(dt) {
   tP -= dt; tQ -= dt; const mx = pos(eu.x, eu.y, 34);
   /* incubadoras */
   S.incub.forEach((I, i) => {
-    if (I.ov >= R.ovosPorPinto && I.pr < R.maxPronto) { I.t += dt * val('choco') * turbo('fabrica') / R.choco; while (I.t >= 1 && I.ov >= R.ovosPorPinto && I.pr < R.maxPronto) { I.t--; I.ov -= R.ovosPorPinto; const L = prontoEm(i)(I.pr++), p = LUG.incub[i]; voa(A.pinto, pos(p.x + 2.3, p.y + 2.4, 8), pos(...L), null, .3, 16); } } else I.t = 0;
+    if (I.ov >= R.ovosPorPinto && I.pr < R.maxPronto && !parou('inc' + i)) { I.t += dt * val('choco') * turbo('fabrica') / R.choco; while (I.t >= 1 && I.ov >= R.ovosPorPinto && I.pr < R.maxPronto) { I.t--; I.ov -= R.ovosPorPinto; const L = prontoEm(i)(I.pr++), p = LUG.incub[i]; voa(A.pinto, pos(p.x + 2.3, p.y + 2.4, 8), pos(...L), null, .3, 16); } } else I.t = 0;
     if (S.leva - S.indo > 0 && I.ov < R.maxIncub && tP <= 0 && dentro(eu, LUG.entra(i), .15)) { S.leva--; I.ov++; som('entrega'); tP = .06 / val('luva'); const p = LUG.incub[i]; voa(A.chip, mx, pos(p.x + 1.5, p.y + 1.2, 26), null, .26, 24); }
     if (I.pr > 0 && S.pint < capP() && tQ <= 0 && dentro(eu, LUG.sai(i), .3)) { const L = prontoEm(i)(--I.pr); S.pint++; som('pega'); tQ = .09 / val('luva'); voa(A.pinto, pos(...L), mx, null, .2, 18); }
   });
@@ -50,7 +50,7 @@ function fabrica(dt) {
   /* torre: galinhas correndo para dentro e ovos saindo pela esteira */
   for (const a of S.corre) { a.t += dt; const m = a.x < 25.6 ? { x: 26.2, y: 5.2 } : { x: 27.4, y: 4.7 }, d = dist(m, a), p = Math.min(1, dt * 6.5 / d); a.x += (m.x - a.x) * p; a.y += (m.y - a.y) * p; if (a.x > 27.2) { a.fim = 1; S.torre++; S.txt.push({ x: 27.4, y: 4.6, z: 26, v: 0, s: '+1' }); } }
   S.corre = S.corre.filter(a => !a.fim);
-  if (S.torre) {
+  if (S.torre && !parou('torre')) {
     S.fluxo = Math.min(12, S.fluxo + dt * S.torre * (1 + val('duplo')) * turbo('fabrica') / ((R.botaT[0] + R.botaT[1]) / 2 / val('racao') + .55)); const n = 2;
     /* bandejas com vários ovos, em vez de um ovo atrás do outro */
     if (S.fluxo >= n && !S.esteira.some(e => e.p < 2.6)) { const i = vezDaEsteira(), q = Math.min(9, Math.floor(S.fluxo)); if (i >= 0) { S.fluxo -= q; S.esteira.push({ p: 0, n: q, i }); } }

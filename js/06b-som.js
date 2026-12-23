@@ -29,14 +29,15 @@ function quarto(F, molhado, seg) {
   const n = F.length, A_ = new Float32Array(n); let y = 0; for (let i = 0; i < n; i++) { y += (F[i] - y) * .38; A_[i] = y; } let z = 0; const B_ = new Float32Array(n); for (let i = 0; i < n; i++) { z += (A_[i] - z) * .22; B_[i] = z; }
   return [0, 1].map(() => { const S_ = F.slice(), N = 84; for (let q = 0; q < N; q++) { const u = q / N, d = ((.007 + u * seg) * TX + ale() * TX * seg / N) | 0, v = (ale() > 0 ? 1 : -1) * Math.exp(-u * 4.2) * molhado * .25, L = u < .3 ? A_ : B_; for (let i = Math.max(0, d); i < n; i++) S_[i] += L[i - d] * v; } return S_; });
 }
-/* ---------- os seis sons. cada um é uma lista de tomadas: notas diferentes do mesmo gesto ---------- */
+/* ---------- os sons: seis de sempre, e os três do hacker. cada um é uma lista de tomadas: notas diferentes do mesmo gesto ---------- */
 const N_ = kalimba, GESTO = {
   pega: [2, 3, 4, 5, 6, 7].map(g => F => N_(F, g, .002, .8, .55)), entrega: [-2, -1, 0, 1, 2].map(g => F => N_(F, g, .002, .85, .5)), moeda: [7, 8, 9, 10].map(g => F => N_(F, g, .002, .7, .5)), compra: [F => { N_(F, 0, .002, .8, .7); N_(F, 3, .085, .9, .9); }], feito: [F => { [0, 2, 3].forEach((g, i) => N_(F, g, .002 + i * .105, .75 + i * .05, .9)); N_(F, 5, .33, .95, 1.4); }],
+  alarme: [F => { [0, -2, 0, -2].forEach((g, i) => N_(F, g, .002 + i * .16, .85, .5)); }], paulada: [F => { toquinho(F, 260, .002, 1, 1); toquinho(F, 180, .012, .7, .8); }], quebra: [F => { toquinho(F, 190, .002, 1, 1); toquinho(F, 140, .11, .8, 1); N_(F, -2, .16, .6, .7); N_(F, -5, .32, .7, 1.1); }],
   grande: [F => { N_(F, -5, .002, .5, 1.3); [-5, -2, 0, 2].forEach((g, i) => N_(F, g, .012 + i * .03 + Math.abs(ale()) * .006, .62, 1.4)); N_(F, 2, .42, .7, .9); N_(F, 3, .56, .75, .9); N_(F, -5, .74, .4, 1.4); [0, 3].forEach((g, i) => N_(F, g, .745 + i * .02, .5, 1.6)); N_(F, 5, .79, .95, 1.8); }]
 };
 /* ---------- quando toca. db = volume; espera = intervalo mínimo entre dois; festa = segundos até a próxima conquista poder tocar ---------- */
 const TOQUES = {
-  pega: { s: .55, db: -26, espera: .095, passeia: 1 }, entrega: { s: .6, db: -26, espera: .1, passeia: 1 }, moeda: { s: .5, db: -27, espera: .11, passeia: 1 }, compra: { s: 1, db: -23 }, feito: { s: 1.7, db: -21, festa: .7 }, grande: { s: 2.9, db: -19.5, festa: 1.3 },
+  pega: { s: .55, db: -26, espera: .095, passeia: 1 }, entrega: { s: .6, db: -26, espera: .1, passeia: 1 }, moeda: { s: .5, db: -27, espera: .11, passeia: 1 }, compra: { s: 1, db: -23 }, feito: { s: 1.7, db: -21, festa: .7 }, alarme: { s: 1.2, db: -22 }, paulada: { s: .5, db: -21 }, quebra: { s: 1.5, db: -23 }, grande: { s: 2.9, db: -19.5, festa: 1.3 },
   /* momentos do jogo que usam um dos seis de cima. null = em silêncio */
 pronta: { vira: null }, bateria: { vira: 'pega' }, turbo: { vira: 'feito' }, peca: { vira: 'compra' }, missao: { vira: 'feito' }, voo: { vira: 'feito' }, premio: { vira: 'feito' }, bau: { vira: 'grande' }, lugar: { vira: 'grande' }, nivel: { vira: 'grande' }
 };

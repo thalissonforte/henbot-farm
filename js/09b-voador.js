@@ -42,7 +42,7 @@ function desDisco(g, t, vx) {
   g.save(); g.translate(0, 1); g.scale(1.05, 1.05); pintinho(g, 4); g.restore(); const q = g.createLinearGradient(-11, 0, 11, 0); q.addColorStop(0, 'rgba(200,255,255,.6)'); q.addColorStop(1, 'rgba(60,160,220,.45)'); g.fillStyle = q; g.beginPath(); g.ellipse(0, -1, 11, 14, 0, Math.PI, 0); g.fill(); g.strokeStyle = 'rgba(255,255,255,.85)'; g.lineWidth = .9; g.stroke();
   bola(g, 0, 3, 23, '#8a7be8', 7); disco(g, 0, 1.4, 19, '#b7acff', 4.4); disco(g, 0, 5.6, 9, '#4b3db0', 3); for (let i = 0; i < 5; i++) disco(g, -16 + i * 8, 4.6 + (i === 2 ? 1.2 : i % 2 ? .8 : 0), 1.7, (t * 8 | 0) % 5 === i ? '#ffffff' : ['#5fffb0', '#ffd84a', '#ff5fd0', '#ffd84a', '#5fffb0'][i]);
 }
-function desFoguete(g, t) { // aponta para a direita
+function desPremioF(g, t) { // aponta para a direita
   const f = 9 + Math.sin(t * 40) * 3; tri(g, [[-13, -4.4], [-15 - f * 1.5, 0], [-13, 4.4]], '#ff6a1f'); tri(g, [[-13, -2.6], [-14 - f * .8, 0], [-13, 2.6]], '#fff0a0');
   tri(g, [[-5, -6], [-15, -13], [-13, -5]], '#e2382f'); tri(g, [[-5, 6], [-15, 13], [-13, 5]], '#a3231c'); g.fillStyle = '#ffc936'; g.beginPath(); g.moveTo(-13, -6); g.quadraticCurveTo(6, -9.5, 18, 0); g.quadraticCurveTo(6, 9.5, -13, 6); g.fill(); g.fillStyle = 'rgba(160,90,0,.28)'; g.beginPath(); g.moveTo(-13, 6); g.quadraticCurveTo(6, 9.5, 18, 0); g.quadraticCurveTo(4, 4, -13, 2.4); g.fill();
   tri(g, [[10, -4.9], [18, 0], [10, 4.9]], '#e2382f'); disco(g, 3, -.6, 4.2, '#8a5a00'); disco(g, 3, -.6, 3.2, VIS); disco(g, 2.2, -.8, 1.1, LUZ); disco(g, 4.6, -.8, .9, LUZ); g.fillStyle = '#ffffff'; g.fillRect(-8, -6.6, 2, 12.6);
@@ -50,6 +50,6 @@ function desFoguete(g, t) { // aponta para a direita
 function desenhaVoador() {
   const p = S.presente; if (!p) return; const [X, Y] = ondePresente(), d = .06, a = rotaVoo(p, Math.max(0, p.t - d)), b = rotaVoo(p, p.t + d), vx = b[0] - a[0], vy = b[1] - a[1];
   if (p.tipo) for (let i = 1; i < 9; i++) { const q = rotaVoo(p, Math.max(0, p.t - i * .055)); circ(q[0] - cam.x, q[1] - cam.y, (p.tipo === 2 ? 5 : 3.4) * LT * (1 - i / 9), p.tipo === 2 ? (i % 2 ? '#ffd84a' : '#ff8a2f') : '#b7acff', .7 * (1 - i / 9)); }
-  g.save(); g.translate(X, Y); g.scale(LT, LT); g.lineCap = g.lineJoin = 'round'; if (p.tipo === 0) desBalao(g, p.t); else if (p.tipo === 1) desDisco(g, p.t, lim(vx / 14, -1, 1)); else { g.rotate(Math.atan2(vy, vx)); if (vx < 0) g.scale(1, -1); desFoguete(g, p.t); } g.restore();
+  g.save(); g.translate(X, Y); g.scale(LT, LT); g.lineCap = g.lineJoin = 'round'; if (p.tipo === 0) desBalao(g, p.t); else if (p.tipo === 1) desDisco(g, p.t, lim(vx / 14, -1, 1)); else { g.rotate(Math.atan2(vy, vx)); if (vx < 0) g.scale(1, -1); desPremioF(g, p.t); } g.restore();
   rot(X, Y - [22, 18, 17][p.tipo] * LT, () => { const s = '$' + dinheiro(p.v), w = larg(s) + 14, c = balao(0, 0, w, 20, ['#ffffff', '#ffd84a', '#ff9d2e'][p.tipo]); escreve(g, s, c[0] + 7, c[1] + 4, TINTA); });
 }

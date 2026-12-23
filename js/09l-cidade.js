@@ -2,11 +2,11 @@
 'use strict';
 const CID = {
   vit: { ovo: { x: 35.2, y: 16.1, w: 3.2, h: 1.2 }, pint: { x: 38.8, y: 16.1, w: 3.2, h: 1.2 } }, zona: { ovo: { x: 35.2, y: 14.5, w: 3.2, h: 1.5 }, pint: { x: 38.8, y: 14.5, w: 3.2, h: 1.5 } },
-  pouso: { x: 41.6, y: 17.6, w: 6, h: 1.9 }, porta: [46.7, 19.7], desvio: [40.9, 19.5], voo: 2.6, espera: 34, passageiros: 8, leva: { ovo: 5, pint: 3 }, bonus: .25   // unidades por passageiro; bônus quando todos compram
+  pouso: { x: 41.6, y: 17.6, w: 6, h: 1.9 }, porta: [46.7, 19.7], desvio: [40.9, 19.5], voo: 2.6, espera: 34, passageiros: 8, leva: { ovo: 5, pint: 3 }, bonus: .25, parte: .22   // unidades por passageiro; bônus quando todos compram; ver segundoDe
 };
 const IC_P = { ovo: 'chip', pint: 'pint' }, precisaB = () => CID.passageiros * CID.leva[S.cidade.quer];
 /* a loja e o heliporto fazem tudo vender por 20% a mais, cada um */
-const vende = () => bonus('venda') * (S.cidade ? 1.2 : 1) * (S.heli ? 1.2 : 1);
+const vende = () => bonus('venda') * (S.cidade ? 1.2 : 1) * (S.heli ? 1.2 : 1) * linhaBonus(0, 1.1);
 function abreCidade() { S.cidade = { ovo: 0, pint: 0, t: 30, quer: 'ovo', n: 0, bus: null, gente: [], vend: 0 }; abreLote('cidade'); }
 /* ---------- vitrine e passageiros ---------- */
 let tVit = 0;
@@ -14,7 +14,7 @@ function cidade(dt) {
   const C = S.cidade; tVit -= dt;
   /* o jogador enche a vitrine, só parado: quem passa na frente não perde nada */
   for (const p of ['ovo', 'pint']) if (tVit <= 0 && !eu.anda && C[p] < val('prat') && dentro(eu, CID.zona[p], .1) && (p === 'ovo' ? S.leva - S.indo > 0 : S.pint > 0)) { if (p === 'ovo') S.leva--; else S.pint--; C[p]++; tVit = .06 / val('luva'); som('entrega'); const v = CID.vit[p]; voa(p === 'ovo' ? A.chip : A.pinto, pos(eu.x, eu.y, 34), pos(v.x + sorte(.4, 2.8), v.y + .6, 16), null, .24, 22); }
-  const B = C.bus; if (!B) { if ((C.t -= dt) <= 0) C.bus = { est: 'vem', t: 0, desce: 0, ok: 0 }; return; }
+  const B = C.bus; if (!B) { if (!parou('cidade') && (C.t -= dt) <= 0) C.bus = { est: 'vem', t: 0, desce: 0, ok: 0 }; return; }
   B.t += dt; if (B.est === 'vem') { if (B.t >= CID.voo) { B.est = 'para'; B.t = 0; } }
   else if (B.est === 'para') {
     if (B.desce < CID.passageiros && B.t > .5 + B.desce * .28) { const c = [...DE_FORA, 0, 3, 5, 6, 8][Math.random() * 10 | 0]; C.gente.push({ cor: c, i: B.desce++, x: CID.porta[0], y: CID.porta[1], via: [CID.desvio], est: 'vai', tem: 0, quer: CID.leva[C.quer], sp: 0, passo: 0, face: 'f', esp: false }); }
@@ -25,13 +25,15 @@ function cidade(dt) {
   const V = CID.vit[C.quer], fila = C.gente.filter(q => q.est === 'fila' || q.est === 'vai').sort((a, b) => a.i - b.i);
   for (const q of C.gente) {
     let al = q.via[0]; if (!al && q.est === 'vai') q.est = 'fila'; if (!al) { const j = fila.indexOf(q); al = [V.x + .9 + (C.quer === 'ovo' ? 1 : -1) * (j % 4), V.y + 1.75 + (j / 4 | 0) * 1.05]; } const d = Math.hypot(al[0] - q.x, al[1] - q.y);
-    if (d < .1) { q.passo = 0; if (q.via.length) { q.via.shift(); if (!q.via.length && q.est === 'volta') q.fim = 1; } else if (fila[0] === q) { q.face = 'c'; q.esp = true; if ((q.sp -= dt) <= 0 && C[C.quer] > 0) { q.sp = .16; C[C.quer]--; q.tem++; C.vend++; somLeva(q.x, q.y); voa(C.quer === 'ovo' ? A.chip : A.pinto, pos(V.x + .5, V.y + .6, 16), pos(q.x, q.y, 24), null, .2, 14); if (q.tem >= q.quer) { B.ok++; q.est = 'volta'; q.via = [CID.desvio, CID.porta]; const v = valorB() / CID.passageiros; ganha(v, q.x, q.y, 66); xpVenda(v); if (dist(eu, q) < 12) som('moeda'); } } } continue; }
+    if (d < .1) { q.passo = 0; if (q.via.length) { q.via.shift(); if (!q.via.length && q.est === 'volta') q.fim = 1; } else if (fila[0] === q) { q.face = 'c'; q.esp = true; if ((q.sp -= dt) <= 0 && C[C.quer] > 0) { q.sp = .16; C[C.quer]--; q.tem++; C.vend++; somLeva(q.x, q.y); voa(C.quer === 'ovo' ? A.chip : A.pinto, pos(V.x + .5, V.y + .6, 16), pos(q.x, q.y, 24), null, .2, 14); if (q.tem >= q.quer) { B.ok++; q.est = 'volta'; q.via = [CID.desvio, CID.porta]; const v = valorB() / CID.passageiros; ganha(v, q.x, q.y, 66); xpVenda(taxaBase() * val('vitrine') / CID.passageiros); /* o nível não acelera com a equipe */ if (dist(eu, q) < 12) som('moeda'); } } } continue; }
     const m = Math.min(1, dt * 5.2 / d), sx = (al[0] - q.x) - (al[1] - q.y), sy = al[0] - q.x + al[1] - q.y; q.x += (al[0] - q.x) * m; q.y += (al[1] - q.y) * m; if (Math.abs(sx) > .05) q.esp = sx > 0; if (Math.abs(sy) > .05) q.face = sy >= 0 ? 'f' : 'c'; q.passo += dt * 9;
   }
   C.gente = C.gente.filter(q => !q.fim);
 }
-/* quanto um ônibus cheio paga: alguns segundos de renda, para valer a pena em qualquer momento do jogo */
-const valorB = () => Math.max(2000, taxaBase() * val('vitrine'));
+/* quanto vale um segundo no ônibus e na encomenda: uma parte da granja com a equipe, para o pagamento crescer junto com ela. nunca menos que a granja sem equipe */
+const segundoDe = parte => Math.max(taxaBase(), intacta(taxaEquipe) * parte);
+/* quanto um ônibus cheio paga. o funcionário enche a vitrine sozinho, por isso a parte é menor que a da encomenda */
+const valorB = () => Math.max(2000, segundoDe(CID.parte) * val('vitrine') * linhaBonus(2, 1.25));
 /* ---------- desenho ---------- */
 const spVitrineC = cor => peca(110, 96, 30, 50, [3.2, 1.2], b => { b.caixa(0, 0, 3.2, 1.2, 0, 11, BR); neon(b, 0, 0, 3.2, 1.2, 8, 1.4, cor); b.T(.1, .1, 3.1, 1.1, 11.4, '#cfe9f2'); });
 /* vitrine baixa, sem toldo, para o jogador aparecer atrás dela */

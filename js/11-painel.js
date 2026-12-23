@@ -17,16 +17,24 @@ function atualizaTopo() {
   const n = totalGal(), p = R.galinha(n), cheio = n >= S.vagas; troca($('v-gal'), n + '/' + S.vagas);
   const b = $('choca'); b.disabled = cheio || S.din < p; troca($('v-choca'), cheio ? 'Cheio' : '$' + dinheiro(p)); b.setAttribute('aria-label', cheio ? 'Sem espaço para galinhas' : 'Comprar galinha por $' + dinheiro(p));
   $('loja').hidden = !temLoja(); $('bt-equipe').hidden = !S.pess.length; $('bt-equipe').classList.toggle('tem', S.pess.some(p => !p.posto)); if (!$('equipe').hidden && (eq.t -= .1) <= 0) { eq.t = 1; renovaEquipe(); } if (!$('ferram').hidden && (fe.t -= .1) <= 0) { fe.t = 1; renovaFerramentas(); } mostraDicas(); $('loja').classList.toggle('tem', abas().some(a => a.itens.some(pode))); $('loja').classList.toggle('chama', !S.viu);
-  { const b = $('bt-ferr'), pf = S.oficina && postos().some(podeF); b.hidden = !S.oficina; b.classList.toggle('tem', pf); } $('bt-mapa').hidden = !temLoja(); $('bt-mapa').classList.toggle('tem', placas.some(p => p.ve() && Object.values(LOTES).some(L => L.placa === p.id) && S.din >= p.preco - p.pago)); if (!$('mapa').hidden) desMapa(); avisosTopo(); $('cx-pec').hidden = !S.ferro; troca($('v-pec'), String(S.pecas)); document.body.classList.toggle('f2', S.fase > 1); atualizaMeta(); atualizaNivel(); mostraDestaque(); if (!$('painel').hidden) atualizaLoja();
+  { const b = $('bt-ferr'), pf = S.oficina && postos().some(podeF); b.hidden = !S.oficina; b.classList.toggle('tem', pf); } $('bt-mapa').hidden = !temLoja(); $('bt-mapa').classList.toggle('tem', placas.some(p => p.ve() && Object.values(LOTES).some(L => L.placa === p.id) && S.din >= p.preco - p.pago)); if (!$('mapa').hidden) desMapa(); avisosTopo(); $('cx-pec').hidden = !S.ferro || !(noTopo('ferro') || noTopo('oficina')); troca($('v-pec'), String(S.pecas)); document.body.classList.toggle('f2', S.fase > 1); atualizaMeta(); atualizaNivel(); mostraDestaque(); botaoSim(); if (!$('painel').hidden) atualizaLoja();
 }
 
 /* do outro lado da rua: o próximo ônibus e a encomenda, com o tempo. tocar leva até lá */
 const TOPO = {};
 function avisoT(id, ic, texto, pressa) { const b = $(id); b.hidden = !texto; if (!texto) return; if (TOPO[id] !== ic) { TOPO[id] = ic; b.querySelectorAll('.selo').forEach(q => q.remove()); b.prepend(...ic.split(' ').map(i => selo(i, 20, 1.1))); } troca(b.querySelector('span'), texto); b.classList.toggle('pressa', !!pressa); }
+/* o topo mostra só o lugar mais novo e a missão da Lua. o contador de um lugar antigo volta enquanto o jogador está nele */
+const estaEm = id => { const L = LOTES[id]; return eu.x > L.x - 1 && eu.x < L.x + L.w + 1 && eu.y > L.y - 1 && eu.y < L.y + L.h + 1; }, novoL = () => S.lab ? 'lab' : S.data ? 'data' : S.heli ? 'heli' : S.cidade ? 'cidade' : S.oficina ? 'oficina' : 'ferro', noTopo = id => novoL() === id || estaEm(id);
 function avisosTopo() {
-  const C = S.cidade, E = S.heli && S.heli.enc; avisoT('cx-bus', C ? 'onibus ' + IC_P[C.quer] : '', C ? (C.bus && C.bus.est !== 'sai' ? 'Chegou' : C.bus ? '...' : relogio(Math.ceil(C.t))) : '', C && !C.bus && C.t < 15 && C[C.quer] < precisaB()); avisoT('cx-enc', 'encomenda', E ? relogio(Math.ceil(E.t)) : '', E && E.t < 20);
+  const C = noTopo('cidade') ? S.cidade : null, E = noTopo('heli') && S.heli && S.heli.enc; avisoT('cx-bus', C ? 'onibus ' + IC_P[C.quer] : '', C ? (C.bus && C.bus.est !== 'sai' ? 'Chegou' : C.bus ? '...' : relogio(Math.ceil(C.t))) : '', C && !C.bus && C.t < 15 && C[C.quer] < precisaB()); avisoT('cx-enc', 'encomenda', E ? relogio(Math.ceil(E.t)) : '', E && E.t < 20);
+  avisoHacker(); avisoRumo();
+  /* a ordem geral só aparece enquanto vale */
+  const D = S.data, o = D && noTopo('data') && ordemAtiva(); avisoT('cx-ord', 'equipe', o ? '2x ' + Math.ceil(ordemT - S.t) + ' s' : ''); $('cx-ord').classList.toggle('dobro', !!o);
+  /* com o laboratório, quanto falta para a fusão. antes dele, quantos foguetes já subiram dos que liberam o laboratório. o combustível fica ao lado da base */
+  if (S.lab) { const L = S.lab, q = L.tan >= custoC(); avisoT('cx-frio', q || FUS.est ? 'lab' : 'dados', estaEm('data') ? '' : FUS.est ? '...' : q ? 'Nova galinha!' : L.tan + '/' + custoC(), q && !FUS.est); return; }
+  avisoT('cx-frio', 'foguete', D ? Math.min(D.testes, VOOS.length) + '/' + VOOS.length + ' foguetes' : '', !!D && D.testes >= VOOS.length);
 }
-for (const [b, l] of [['cx-bus', 'cidade'], ['cx-enc', 'heli']]) $(b).addEventListener('click', () => vaiLugar(lugaresM().find(q => q.id === l)));
+for (const [b, l] of [['cx-bus', 'cidade'], ['cx-enc', 'heli'], ['cx-ord', 'data'], ['cx-frio', '']]) $(b).addEventListener('click', () => vaiLugar(lugaresM().find(q => q.id === (l || (S.data.testes >= VOOS.length ? 'lab' : 'data')))));
 /* ---------- primeiras vezes: só três destaques, um por vez: galinha, receber a primeira missão e loja ---------- */
 function destaque() {
   if (CENA || parado() || ['painel', 'equipe', 'mapa', 'ferram'].some(i => !$(i).hidden)) return null; const galinha = totalGal() < S.vagas && S.din >= R.galinha(totalGal()), loja = temLoja() && abas().some(a => a.itens.some(pode));
@@ -41,7 +49,7 @@ function mostraDestaque() {
 const linhas = [];
 function abre(i) {
   const A_ = abas(); ui.aba = lim(i, 0, A_.length - 1); S.viu = true; const nav = $('abas'), lista = $('lista'); $('painel').hidden = false; $('baixo').hidden = true; $('faixa').hidden = true;
-  nav.replaceChildren(...A_.map((a, j) => { const b = novo('button', j === ui.aba ? 'aba at' : 'aba', a.aba); b.type = 'button'; b.setAttribute('aria-pressed', j === ui.aba); b.addEventListener('click', () => { ui.aberto = null; abre(j); }); return b; }));
+  nav.replaceChildren(...A_.map((a, j) => { const b = novo('button', j === ui.aba ? 'aba at' : 'aba', a.aba); b.type = 'button'; b.setAttribute('aria-pressed', j === ui.aba); b.addEventListener('click', () => { ui.aberto = null; abre(j); }); return b; })); if (nav.children[ui.aba].scrollIntoView) nav.children[ui.aba].scrollIntoView({ block: 'nearest', inline: 'nearest' });
   linhas.length = 0; lista.replaceChildren(...A_[ui.aba].itens.map(it => {
     const li = novo('div', 'item'), info = novo('button', 'info'), tx = novo('span', 'tx'), nome = novo('b'), faz = novo('span', 'faz', it.faz), v = novo('span', 'val'), pi = novo('span', 'pips'), aj = novo('i', 'aj', '?'), compra = novo('button', 'compra'), dica = novo('p', 'dica', it.dica), ic = selo(it.id, 44, 2.35);
     info.type = compra.type = 'button'; tx.append(nome, faz, v, pi); info.append(ic, tx, aj); li.append(info, compra, dica); dica.hidden = ui.aberto !== it.id;
@@ -64,7 +72,7 @@ function fecha() { $('equipe').hidden = $('mapa').hidden = $('ferram').hidden = 
 
 /* ---------- avisos e escolha de visual ---------- */
 function aviso(titulo, texto, botao = 'Continuar', f, figura) { fecha(); $('av-f').replaceChildren(...(figura ? [figura] : [])); troca($('av-t'), titulo); troca($('av-p'), texto); troca($('av-b'), botao); $('aviso').hidden = false; ui.depois = f; $('av-b').focus({ preventScroll: true }); }
-const parado = () => !$('aviso').hidden || !$('visual').hidden || !$('premio').hidden || !$('encom').hidden;
+const parado = () => !$('aviso').hidden || !$('visual').hidden || !$('premio').hidden || !$('encom').hidden || !$('labj').hidden || LUAC.t >= 0;
 function mudaFonte() { document.documentElement.style.setProperty('--fonte', FONTES[FONTE][1]); }
 function abreVisual() {
   $('vs-cam').replaceChildren(...CAMERAS.map(([n], i) => { const b = novo('button', i === modoCam ? 'op at' : 'op', n); b.type = 'button'; b.setAttribute('aria-pressed', i === modoCam); b.addEventListener('click', () => { trocaCamera(i); abreVisual(); }); return b; }));
@@ -90,7 +98,8 @@ let tCam = 0;
 function mostraCamera() { const n = CAMERAS[modoCam][0]; $('zoom').setAttribute('aria-label', 'Câmera: ' + n.toLowerCase() + '. Tocar para mudar'); [...$('zm-n').children].forEach((e, i) => e.classList.toggle('ok', i === modoCam)); }
 function trocaCamera(i) { mudaCamera(i); mostraCamera(); }
 $('zoom').addEventListener('click', () => { trocaCamera(modoCam + 1); troca($('zm-t'), 'Câmera: ' + CAMERAS[modoCam][0].toLowerCase()); $('zm-t').hidden = false; clearTimeout(tCam); tCam = setTimeout(() => { $('zm-t').hidden = true; }, 1400); });
-$('loja').addEventListener('click', () => abre(ui.aba || 0)); $('fecha').addEventListener('click', fecha); $('opcoes').addEventListener('click', abreVisual); $('vs-ok').addEventListener('click', () => { if (travado) location.reload(); $('visual').hidden = true; });
+/* a loja abre onde há algo que dá para comprar: a aba nova pode estar fora da tela */
+$('loja').addEventListener('click', () => { const A = abas(), i = ui.aba || 0; abre(A[i] && A[i].itens.some(pode) ? i : Math.max(0, A.findIndex(a => a.itens.some(pode)))); }); $('fecha').addEventListener('click', fecha); $('opcoes').addEventListener('click', abreVisual); $('vs-ok').addEventListener('click', () => { if (travado) location.reload(); $('visual').hidden = true; });
 $('av-b').addEventListener('click', () => { $('aviso').hidden = true; if (ui.depois) ui.depois(); ui.depois = null; });
 let certeza = 0; $('vs-zera').addEventListener('click', () => { if (!certeza) { certeza = 1; troca($('vs-zera'), 'Toque de novo para recomeçar o Jogo ' + jogoN()); setTimeout(() => { certeza = 0; troca($('vs-zera'), 'Recomeçar do zero'); }, 3000); return; } apagaJogo(); });
 /* ícones fixos do topo e dos botões. refeitos quando a fábrica abre */

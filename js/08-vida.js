@@ -3,11 +3,11 @@
 /* ---------- colisão e caminho ---------- */
 let cacheS = '', listaS = [], malha = null;
 const solidos = () => {
-  const c = S.nivel + '/' + S.incub.length + '/' + (S.torre !== null) + '/' + !!S.usina + S.poleiro + S.ferro + S.oficina + S.fase + !!S.cidade + !!S.heli; if (c === cacheS) return listaS; cacheS = c; malha = null;
-  return listaS = [[1, 1, 4.8, 4.0], [7.95, 14.95, 12.05, 16.2]].concat(S.nivel ? [[11.4, .9, 15.98, 4.1]] : [], S.incub.map((_, i) => { const p = LUG.incub[i]; return [p.x - .1, .2, p.x + 3.1, p.y + 2.5]; }), S.torre !== null ? [[LUG.torre.x - .2, .2, LUG.torre.x + 3.6, LUG.torre.y + 3.4]] : [], S.usina ? [[-13.5, 1.2, -5, 5.7], [-13.5, 9.3, -5, 12.8], [-13.4, 5.6, -11.9, 8.1]] : [], S.poleiro ? [[1.2, -14, 14.6, -5.9]] : [], S.ferro ? MONTES.map(([x, y]) => [x - 1.05, y - 1.05, x + 1.05, y + 1.05]).concat([[23.4, -8.4, 25, -6.8]]) : [], S.oficina ? [[34.9, 2.2, 42.1, 6.7], [38.6, 8.6, 41.4, 9.8], [43.3, 2.9, 44.9, 7.3]] : [], S.cidade ? [[43.1, 13.1, 47, 16.2], [35.1, 16, 38.5, 17.35], [38.7, 16, 42.1, 17.35]] : []);
+  const c = S.nivel + '/' + S.incub.length + '/' + (S.torre !== null) + '/' + !!S.usina + S.poleiro + S.ferro + S.oficina + S.fase + !!S.cidade + !!S.heli + !!S.data + (S.lab ? 'L' + S.lab.sim : ''); if (c === cacheS) return listaS; cacheS = c; malha = null;
+  return listaS = [[1, 1, 4.8, 4.0], [7.95, 14.95, 12.05, 16.2]].concat(S.nivel ? [[11.4, .9, 15.98, 4.1]] : [], S.incub.map((_, i) => { const p = LUG.incub[i]; return [p.x - .1, .2, p.x + 3.1, p.y + 2.5]; }), S.torre !== null ? [[LUG.torre.x - .2, .2, LUG.torre.x + 3.6, LUG.torre.y + 3.4]] : [], S.usina ? [[-13.5, 1.2, -5, 5.7], [-13.5, 9.3, -5, 12.8], [-13.4, 5.6, -11.9, 8.1]] : [], S.poleiro ? [[1.2, -14, 14.6, -5.9]] : [], S.ferro ? MONTES.map(([x, y]) => [x - 1.05, y - 1.05, x + 1.05, y + 1.05]).concat([[23.4, -8.4, 25, -6.8]]) : [], S.oficina ? [[.9, .2, 8.1, 4.7], [4.6, 6.6, 7.4, 7.8], [9.3, .9, 10.9, 5.3]].map(([a, b, c, d]) => { const { x, y } = LOTES.oficina; return [x + a, y + b, x + c, y + d]; }) : [], S.cidade ? [[43.1, 13.1, 47, 16.2], [35.1, 16, 38.5, 17.35], [38.7, 16, 42.1, 17.35]] : [], S.data ? [...DAT.racks.map(([x, y]) => [x, y, x + 1, y + 1]), ...[DAT.bandeja, DAT.mesa].map(z => [z.x, z.y, z.x + z.w, z.y + z.h]), [DAT.base[0] - 1.6, DAT.base[1] - 1.6, DAT.base[0] + 1.6, DAT.base[1] + 1.6], [46.3, -10.4, 48.7, -9.5], [DAT.mapa[0] - .9, DAT.mapa[1] - .9, DAT.mapa[0] + .9, DAT.mapa[1] + .9]] : [], S.lab ? solidosLab() : []);
 };
 /* dentro da granja, de um terreno comprado ou da passagem entre eles */
-const noChaoDe = (x, y, r) => { if (x > r && x < limX() - r && y > r && y < R.T - r) return true; for (const i in LOTES) { const L = LOTES[i]; if (!L.pas || !L.tem()) continue; if (x > L.x + r && x < L.x + L.w - r && y > L.y + r && y < L.y + L.h - r) return true; const [a, b, c, d] = L.pas, h = L.dir === 'h'; if (x > a + (h ? 0 : r) && x < c - (h ? 0 : r) && y > b + (h ? r : 0) && y < d - (h ? r : 0)) return true; } return false; };
+const noChaoDe = (x, y, r) => { if (x > r && x < limX() - r && y > r && y < R.T - r) return true; if (PATIO.tem() && x > PATIO.x - 1 && x < PATIO.x + PATIO.w - r && y > PATIO.y + r && y < PATIO.y + PATIO.h - r) return true; for (const i in LOTES) { const L = LOTES[i]; if (!L.pas || !L.tem()) continue; if (x > L.x + r && x < L.x + L.w - r && y > L.y + r && y < L.y + L.h - r) return true; const [a, b, c, d] = L.pas, h = L.dir === 'h'; if (x > a + (h ? 0 : r) && x < c - (h ? 0 : r) && y > b + (h ? r : 0) && y < d - (h ? r : 0)) return true; } return false; };
 /* retângulo que cobre tudo onde dá para andar */
 const limites = () => { let a = 0, b = 0, c = limX(), d = R.T; for (const i in LOTES) { const L = LOTES[i]; if (L.pas && L.tem()) { a = Math.min(a, L.x); b = Math.min(b, L.y); c = Math.max(c, L.x + L.w); d = Math.max(d, L.y + L.h); } } return [a, b, c, d]; };
 const livre = (x, y, r = .32) => noChaoDe(x, y, r) && !solidos().some(([a, b, c, d]) => x > a - r && x < c + r && y > b - r && y < d + r);
@@ -65,7 +65,7 @@ function pilha(X, Y, n) { n = olho(n); for (let j = 0; j < n; j++) { const a = n
 const mao = () => { const f = eu.face === 'f', s = eu.esp ? 1 : -1, p = iso(eu.x, eu.y); return [p[0] + s * 11, p[1] - altMao() + 2 - (f ? 0 : 4)]; };
 const cap = () => val('bolsa'), capP = () => Math.ceil(cap() / 2), pos = (x, y, z = 0) => () => iso(x, y, z);
 
-let tSem = 0, vezRobo = false, tBand = 0, preso = 0, entrada = { x: 0, y: 0 }, mexeu = false, tPega = 0, tSolta = 0, tPaga = 0, tCli = 0, naPlaca = 0, somaCx = 0;
+let tSem = 0, vezRobo = false, tBand = 0, preso = 0, entrada = { x: 0, y: 0 }, mexeu = false, tPega = 0, tSolta = 0, tPaga = 0, tCli = 0, naPlaca = 0, jaComprou = false, somaCx = 0;
 const caminhoes = [{ x: -10, cor: 0 }, { x: -88, cor: 1 }]; // mesma velocidade: nunca se alcançam
 
 function atualiza(dt) {
@@ -73,7 +73,8 @@ function atualiza(dt) {
   for (const d of S.depois) d.t -= dt; for (const d of S.depois.filter(d => d.t <= 0)) d.f(); S.depois = S.depois.filter(d => d.t > 0);
   /* jogador */
   let resta = 1e9, vx = entrada.x / 2 + entrada.y, vy = -entrada.x / 2 + entrada.y, m = Math.hypot(vx, vy), forca = Math.min(1, Math.hypot(entrada.x, entrada.y));
-  if (m > .01) { eu.rota = null; vx = vx / m * forca; vy = vy / m * forca; }
+  if (correndo()) vx = vy = 0; /* na pista da escola quem leva é a corrida */
+  else if (m > .01) { eu.rota = null; vx = vx / m * forca; vy = vy / m * forca; }
   else {
     vx = vy = 0; while (eu.rota && eu.rota.length && dist(eu.rota[0], eu) < .12) eu.rota.shift();
     if (eu.rota && eu.rota.length) { const a = eu.rota[0], d = dist(a, eu); vx = (a.x - eu.x) / d; vy = (a.y - eu.y) / d; resta = d; }
@@ -86,7 +87,7 @@ function atualiza(dt) {
     const sx = vx - vy, sy = vx + vy; if (Math.abs(sx) > .08) eu.esp = sx > 0; if (Math.abs(sy) > .08) eu.face = sy >= 0 ? 'f' : 'c';
     /* sem espaço para seguir: larga o destino e fica parado */
     if (Math.hypot(eu.x - x0, eu.y - y0) < p * m * .25) { preso += dt; eu.anda = 0; if (preso > .12) eu.rota = null; } else { preso = 0; eu.anda += dt * (6 + val('tenis') * .58) * m; if (S.n.tenis && m > .8 && (S.t * 12 | 0) % 2 && Math.random() < .12 * S.n.tenis) S.txt.push({ x: eu.x - vx * .3, y: eu.y - vy * .3, z: 1, v: .15, po: 1 }); }
-  } else { eu.anda = 0; preso = 0; }
+  } else { if (!correndo()) eu.anda = 0; preso = 0; }
   /* 1. pegar */
   tPega -= dt;
   /* cruzar a bandeja correndo não pega. parou nela, pega na hora */
@@ -111,12 +112,13 @@ function atualiza(dt) {
     voa(A.nota, pos(caixa.x + .85, caixa.y + .85, 6), () => { const p = iso(eu.x, eu.y); return [p[0], p[1] - 30]; }, null, .2, 12);
     if (S.noCaixa <= 0) { S.noCaixa = 0; S.txt.push({ x: eu.x, y: eu.y, z: 66, v: 0, s: '+$' + dinheiro(somaCx), cor: '#a8ff9e' }); somaCx = 0; if (S.passo === 2) S.passo = 3; }
   }
-  /* 4. comprar */
-  const pl = placas.find(p => p.ve() && dentro(eu, p)); naPlaca = pl ? naPlaca + dt : 0; tPaga -= dt;
+  /* 4. comprar. só parado: quem passa por cima não paga. e, depois de uma compra, só cobra de novo quando o jogador se mexer: a placa que nasce no mesmo lugar não leva o troco */
+  if (eu.anda) jaComprou = false;
+  const pl = placas.find(p => p.ve() && dentro(eu, p)); naPlaca = pl && !eu.anda && !jaComprou ? naPlaca + dt : 0; tPaga -= dt;
   if (pl && naPlaca > .3 && S.din > 0 && tPaga <= 0) {
     const q = Math.min(S.din, pl.preco - pl.pago, Math.max(1, Math.ceil(pl.preco / 28))); S.din -= q; pl.pago += q; som('moeda'); tPaga = .045;
     voa(A.nota, () => { const p = iso(eu.x, eu.y); return [p[0], p[1] - 26]; }, pos(pl.x + pl.w / 2, pl.y + pl.h / 2), null, .18, 10);
-    if (pl.pago >= pl.preco) { S.txt.push({ x: pl.x + pl.w / 2, y: pl.y + pl.h / 2, z: 30, v: 0, s: pl.nome + '!' }); S.foco = null; if (S.passo < 4) S.passo = 4; som('lugar'); ganhaXp(NIVEL.lugar); const conta_ = () => { if (pl.diz) faixa(pl.feito || pl.nome + ' pronto!', pl.diz, pl.ic); }, L = Object.values(LOTES).find(q => q.placa === pl.id);
+    if (pl.pago >= pl.preco) { jaComprou = true; S.txt.push({ x: pl.x + pl.w / 2, y: pl.y + pl.h / 2, z: 30, v: 0, s: pl.nome + '!' }); S.foco = null; if (S.passo < 4) S.passo = 4; som('lugar'); ganhaXp(NIVEL.lugar); const conta_ = () => { if (pl.diz) faixa(pl.feito || pl.nome + ' pronto!', pl.diz, pl.ic); }, L = Object.values(LOTES).find(q => q.placa === pl.id);
       /* terreno novo: cena que mostra o antes virando o depois. o resto só ganha um olhar rápido da câmera */
       if (L && noLaco) { comecaCena(pl, L, () => pl.faz(), () => (CENA_FIM || conta_)()); return; } pl.faz(); desencaixa(); conta_(); if (!S.foco) foca(pl.x + pl.w / 2, pl.y + pl.h / 2); }
   }
@@ -132,7 +134,7 @@ function atualiza(dt) {
   }
   for (const c of S.chips) c.t += dt;
   if (S.fase > 1) fabrica(dt);
-  usina(dt); lugares(dt); equipe(dt); ajuda(dt);
+  usina(dt); if (!correndo()) hacker(dt); lugares(dt); equipe(dt); ajuda(dt);
   voador(dt);
   /* coletores */
   for (const b of S.bots) {
@@ -169,7 +171,7 @@ function atualiza(dt) {
   });
   for (const c of S.cli) if (c.vai) { const alvo = c.y < 19.5 ? { x: c.x - .2, y: 19.7 } : { x: -16, y: 19.7 }, d = dist(alvo, c), p = Math.min(1, dt * 3.4 / d); c.x += (alvo.x - c.x) * p; c.y += (alvo.y - c.y) * p; c.t += dt * 9; c.face = c.y >= 19.5 ? 'c' : 'f'; c.esp = 0; } // sai pela calçada, longe dos caminhões
   S.cli = S.cli.filter(c => c.x > -14);
-  for (const c of caminhoes) { c.x += 5.4 * dt; if (c.x > 84) c.x -= 156; } if (S.cidade) cidade(dt); if (S.heli) heliporto(dt);
+  for (const c of caminhoes) { c.x += 5.4 * dt; if (c.x > 84) c.x -= 156; } if (S.cidade) cidade(dt); if (S.heli) heliporto(dt); if (S.data) dataCenter(dt); if (S.lab) laboratorio(dt);
   for (const v of S.voa) { v.t += dt; if (v.t >= v.dur && v.fim) v.fim(); } S.voa = S.voa.filter(v => v.t < v.dur);
   for (const t of S.txt) t.v += dt; S.txt = S.txt.filter(t => t.v < (t.po === 3 ? 1.2 : t.po ? .5 : 1.3));
 }

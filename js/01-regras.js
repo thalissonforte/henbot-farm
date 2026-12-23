@@ -38,8 +38,10 @@ const S = {
   poleiro: false, calha: [], naCalha: 0, ferro: false, montes: [], pecas: 0, cavou: 0, oficina: false, ferr: {}, ajudas: 0, nasce: null, dicas: {},
   /* nível da granja e missões. bonus = o que os prêmios somaram para sempre */
   xp: 0, niv: 1, premios: [], oferta: [null, null, null], bonus: {}, feitas: {}, mis: [null, null, null], nmis: 0, voos: 0, ultP: [],
-  /* loja e encomendas */
-  cidade: null, heli: null
+  /* loja, encomendas, central e laboratório */
+  cidade: null, heli: null, data: null, lab: null,
+  /* hack = o que fica guardado; vil = o hacker que está na granja agora, que some ao fechar o jogo */
+  hack: null, vil: null
 };
 const eu = { x: 8, y: 9.4, anda: 0, face: 'f', esp: false, rota: null };
 const totalGal = () => S.hen.length + S.corre.length + (S.torre || 0), limX = () => S.fase > 1 ? R.T * 2 : R.T;
@@ -65,6 +67,14 @@ const placas = [
   { id: 'drone2', nome: 'Segundo drone', ic: 'drone', x: 27.8, y: 8.4, w: 2.4, h: 2.2, preco: 320000, ve: () => S.incub.length === 2 && S.drones.length === 1, faz() { novoDrone(); }, diz: 'Cuida da incubadora nova.' },
   { id: 'robo3', nome: 'Coletor da fábrica', ic: 'coletor', x: 27.8, y: 8.4, w: 2.4, h: 2.2, preco: 900000, ve: () => S.drones.length === 2 && robosC() === 2, faz() { novoBot(28, 9.4); }, diz: 'Mais um robô no chão, para juntar ovos.' },
   { id: 'cidade', nome: 'Loja da cidade', feito: 'Loja aberta!', ic: 'loja', x: 29.4, y: 13.3, w: 2.2, h: 2.1, preco: 2800000, ve: () => robosC() === 3 && !S.cidade, faz() { abreCidade(); }, diz: 'O ônibus voador avisa o que quer. Encha a vitrine antes que ele chegue. E tudo passa a vender por 20% a mais.' },
-  { id: 'heli', nome: 'Heliporto', feito: 'Heliporto aberto!', ic: 'drone', x: .6, y: 9.8, w: 2.6, h: 2.2, preco: 6500000, ve: () => !!S.cidade && !S.heli, faz() { abreHeli(); }, diz: 'Escolha uma encomenda no balcão e entregue tudo antes do prazo. E tudo passa a vender por mais 20%.' }
+  { id: 'heli', nome: 'Heliporto', feito: 'Heliporto aberto!', ic: 'drone', x: .6, y: 9.8, w: 2.6, h: 2.2, preco: 6500000, ve: () => !!S.cidade && !S.heli, faz() { abreHeli(); }, diz: 'Escolha uma encomenda no balcão e entregue tudo antes do prazo. E tudo passa a vender por mais 20%.' },
+  { id: 'data', nome: 'Central', feito: 'Central aberta!', ic: 'foguete', x: 29.4, y: 4.7, w: 2.3, h: 1.5, preco: 7500000, ve: () => !!S.heli && !S.data, faz() { abreData(); }, diz: 'Os servidores geram dados. Leve aos foguetes: cada teste vai mais alto e paga na hora.' },
+  { id: 'ops', nome: 'Operações', feito: 'Operações no ar!', ic: 'camera', x: 43.4, y: -15.4, w: 2.4, h: 1.5, preco: 15000000, ve: () => !!S.data && !S.data.ops && S.data.testes > 0, faz() { abreCanto('ops', 44.6, -16); }, diz: 'Leve dados ao vigia, e ele põe a equipe inteira em dobro. As câmeras também mostram onde o hacker está.' },
+  { id: 'mapa', nome: 'Mapa das estrelas', feito: 'Mapa das estrelas ligado!', ic: 'planeta', x: 36.9, y: -5.6, w: 2, h: 1.5, preco: 22000000, ve: () => !!S.data && !!S.data.ops && !S.data.mapa, faz() { abreCanto('mapa', 35.6, -6); }, diz: 'Mostra as paradas da viagem, e cada teste de foguete paga 40% a mais.' },
+  { id: 'lab', nome: 'Laboratório de IA', feito: 'Laboratório aberto!', ic: 'lab', x: 44.6, y: 5.6, w: 2.4, h: 2, preco: 40000000, ve: () => !!S.data && S.data.testes >= VOOS.length && !S.lab, faz() { abreLab(); }, diz: 'Leve dados da Central à cápsula e junte duas galinhas. Nasce uma nova, e as duas continuam com você.' },
+  { id: 'escola', nome: 'Escola de IA', feito: 'Escola aberta!', ic: 'escola', x: 64.2, y: -7.9, w: 2.4, h: 2, preco: 35000000, ve: () => !!S.lab && S.lab.fus > 0 && !S.lab.esc, faz() { abreCantoL('esc', 65.4, -6.9); }, diz: 'Corra na pista com a galinha nova. Ela sai com um talento e passa a trazer dinheiro.' },
+  { id: 'simul', nome: 'Simulador lunar', feito: 'Simulador ligado!', ic: 'sim', x: 57.6, y: -6.5, w: 2.1, h: 2.1, preco: 55000000, ve: () => !!S.lab && !!S.lab.esc && S.lab.trei > 0 && !S.lab.sim, faz() { abreCantoL('sim', 55.3, -6.4); }, diz: 'Sem gravidade, a galinha flutua. Toque em Agora quando ela estiver na faixa verde.' },
+  /* a última desta parte: só abre com todas as missões de Rumo às estrelas, e cada quinto pago ergue uma parte do foguete */
+  { id: 'nave', nome: 'Foguete da Lua', feito: 'Foguete pronto!', ic: 'nave', x: 52, y: 9, w: 2.6, h: 1.8, preco: 2000000000, ve: () => !!S.lab && !S.lab.nave && !S.lab.lua && rumo().fase === 'obra', faz() { construiNave(); }, diz: 'A tripulação já está ao lado dele. Volte ao quadrado para embarcar.' }
 ];
 for (const p of placas) p.pago = 0;

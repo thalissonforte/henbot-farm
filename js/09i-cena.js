@@ -6,9 +6,9 @@ const suave = t => t < 0 ? 0 : t > 1 ? 1 : t * t * (3 - 2 * t);
 const TEMPO_C = { chega: .75, pausa: .35, fica: .75 };
 /* L = terreno que abre. a fábrica varre da esquerda para a direita: primeiro o quintal, depois o terreno novo. os outros abrem em círculo a partir do jogador */
 function comecaCena(pl, L, aplica, fim) {
-  const fab = L === LOTES.fabrica, perto = S.fase > 1 ? [eu.x - 6, eu.y - 5, eu.x + 6, eu.y + 5] : [0, 0, 16, 16], C = []; for (const [a, b, c, d] of [perto, [L.x, L.y, L.x + L.w, L.y + L.h]]) for (const q of [[a, b], [c, b], [c, d], [a, d]]) C.push(iso(...q));
+  const fab = L === LOTES.fabrica, perto = S.fase > 1 ? [eu.x - 6, eu.y - 5, eu.x + 6, eu.y + 5] : [0, 0, 16, 16], C = []; for (const [a, b, c, d] of [perto, [L.x, L.y, L.x + L.w, L.y + L.h], ...(L === LOTES.data ? [[PATIO.x, PATIO.y, PATIO.x + PATIO.w + 6, PATIO.y + PATIO.h]] : L === LOTES.lab ? [[48, 0, 70, 12]] : [])]) for (const q of [[a, b], [c, b], [c, d], [a, d]]) C.push(iso(...q));
   const X = C.map(q => q[0]), Y = C.map(q => q[1]), x0 = Math.min(...X), x1 = Math.max(...X), y0 = Math.min(...Y) - 40, y1 = Math.max(...Y), lw = innerWidth * dpr / base, lh = innerHeight * dpr / base;
-  CENA = { L, aplica, fim, fab, t: 0, fase: 'chega', foto: null, cx: (x0 + x1) / 2, cy: (y0 + y1) / 2, z: Math.max(.3, Math.min(zoom, lw / ((x1 - x0) * 1.06), lh * .72 / (y1 - y0))), de: { x: eu.x, y: eu.y }, dur: fab ? 3 : 1.7, zi: zoom, estourou: false };
+  CENA = { L, aplica, fim, fab, t: 0, fase: 'chega', foto: null, cx: (x0 + x1) / 2, cy: (y0 + y1) / 2, z: Math.max(L === LOTES.lab ? .24 : .3, Math.min(zoom, lw / ((x1 - x0) * 1.06), lh * .72 / (y1 - y0))), de: { x: eu.x, y: eu.y }, dur: fab ? 3 : 1.7, zi: zoom, estourou: false };
   { const p = iso(eu.x, eu.y); CENA.r = Math.max(...C.map(q => Math.hypot(q[0] - p[0], (q[1] - p[1]) * 2))) + 90; }
   toque = null; entrada = { x: 0, y: 0 }; eu.rota = null; eu.anda = 0; segura = false; S.foco = null; S.txt = S.txt.filter(q => q.s === undefined); fecha(); $('faixa').hidden = true; document.body.classList.add('cena');
 }

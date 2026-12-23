@@ -26,7 +26,8 @@ Funciona no celular e no computador, sem instalar nada e sem criar conta.
 
 ## O que tem no jogo
 
-- **Oito lugares:** quintal, usina solar, poleiro, fábrica, ferro-velho, oficina, loja da cidade e heliporto.
+- **Dez lugares:** quintal, usina solar, poleiro, fábrica, ferro-velho, oficina, loja da cidade, heliporto, central e laboratório.
+- **Rumo à Lua:** lance foguetes na central, junte 24 galinhas no laboratório, treine a tripulação e construa o foguete.
 - **Automação:** robôs coletores, drones, caminhões e uma equipe com salário e ferramentas.
 - **Progresso constante:** três missões ao mesmo tempo, nível da granja com prêmio à escolha e pedidos sem fim.
 - **Ganho com o jogo fechado:** a granja continua rendendo, até um limite.
@@ -67,14 +68,14 @@ Os arquivos de `js/` carregam em ordem numérica e dividem as mesmas variáveis.
 | `03` a `07` | Personagens, prédios, terrenos, som e montagem do cenário |
 | `08` | Andar, coletar e vender |
 | `09` a `09m` | Fábrica, caminhões, equipe, mapa, loja da cidade e heliporto |
+| `09n` a `09u` | Central, hacker, laboratório, viagem à Lua e obra do foguete |
 | `10` a `12` | Desenho da tela, painéis e controles |
 | `12a` e `13` | Nível, prêmios e missões |
 | `14` e `15` | Progresso salvo e laço principal |
 
 ## Próximos passos
 
-- Data center, com máquinas para esfriar
-- Laboratório, com álbum de galinhas para completar
+- Um lugar novo: a Lua
 
 ## Créditos
 
