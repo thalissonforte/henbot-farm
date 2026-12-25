@@ -10,9 +10,9 @@ const solidos = () => {
 const noChaoDe = (x, y, r) => { if (x > r && x < limX() - r && y > r && y < R.T - r) return true; if (PATIO.tem() && x > PATIO.x - 1 && x < PATIO.x + PATIO.w - r && y > PATIO.y + r && y < PATIO.y + PATIO.h - r) return true; for (const i in LOTES) { const L = LOTES[i]; if (!L.pas || !L.tem()) continue; if (x > L.x + r && x < L.x + L.w - r && y > L.y + r && y < L.y + L.h - r) return true; const [a, b, c, d] = L.pas, h = L.dir === 'h'; if (x > a + (h ? 0 : r) && x < c - (h ? 0 : r) && y > b + (h ? r : 0) && y < d - (h ? r : 0)) return true; } return false; };
 /* retângulo que cobre tudo onde dá para andar */
 const limites = () => { let a = 0, b = 0, c = limX(), d = R.T; for (const i in LOTES) { const L = LOTES[i]; if (L.pas && L.tem()) { a = Math.min(a, L.x); b = Math.min(b, L.y); c = Math.max(c, L.x + L.w); d = Math.max(d, L.y + L.h); } } return [a, b, c, d]; };
-const livre = (x, y, r = .32) => noChaoDe(x, y, r) && !solidos().some(([a, b, c, d]) => x > a - r && x < c + r && y > b - r && y < d + r);
+const livre = (x, y, r = .32) => naLua() ? livreL(x, y, r) : noChaoDe(x, y, r) && !solidos().some(([a, b, c, d]) => x > a - r && x < c + r && y > b - r && y < d + r);
 /* grade de meio passo com o que está livre. só é refeita quando um prédio ou terreno aparece */
-function fazMalha() { solidos(); if (malha) return malha; const [X0, Y0, X1, Y1] = limites(), n = Math.round((X1 - X0) * 2), m = Math.round((Y1 - Y0) * 2), ok = new Uint8Array(n * m); for (let j = 0; j < m; j++) for (let i = 0; i < n; i++) ok[j * n + i] = livre(X0 + i / 2 + .25, Y0 + j / 2 + .25, .33) ? 1 : 0; return malha = { X0, Y0, n, m, ok }; }
+function fazMalha() { if (naLua()) return fazMalhaL(); solidos(); if (malha) return malha; const [X0, Y0, X1, Y1] = limites(), n = Math.round((X1 - X0) * 2), m = Math.round((Y1 - Y0) * 2), ok = new Uint8Array(n * m); for (let j = 0; j < m; j++) for (let i = 0; i < n; i++) ok[j * n + i] = livre(X0 + i / 2 + .25, Y0 + j / 2 + .25, .33) ? 1 : 0; return malha = { X0, Y0, n, m, ok }; }
 function caminho(a, b) { // busca em largura na grade
   const { X0, Y0, n, m, ok } = fazMalha(), k = (i, j) => j * n + i, ce = (v, q) => lim(Math.floor(v * 2), 0, q - 1), de = new Int32Array(n * m).fill(-1), px = q => X0 + (q % n) / 2 + .25, py = q => Y0 + ((q / n) | 0) / 2 + .25;
   /* começa no pedaço livre mais perto: encostado num canto, a própria casa pode não estar livre */
@@ -185,6 +185,7 @@ const sinoT = () => val('sino') * turbo('balcao');
 const imaCesto = () => .25 + (val('ima') - 1) * .3;
 const quantoLeva = (i, n) => Math.min(n, S.pint < capP() && dist(eu, meioDe(LUG.sai(i))) < 5 ? Math.ceil(S.incub[i].pr / 2) : S.incub[i].pr);
 function choca() {
+  if (naLua()) return chocaL();
   const n = totalGal(), p = R.galinha(n); if (n >= S.vagas || S.din < p) return false; S.din -= p; if (S.passo < 4) S.passo = 4; ganhaXp(NIVEL.galinha); som('compra'); poeGalinha(); return true;
 }
 function poeGalinha() {

@@ -6,7 +6,7 @@ const obraR = () => placas.find(p => p.id === 'nave'), partesR = () => { const p
 function rumoLua(dt) {
   const n = partesR(), [x, y] = RUMO.base; if (RUMO.n < 0) RUMO.n = n; if (n > RUMO.n) { RUMO.n = n; som('grande'); festa(x, y, 60); S.txt.push({ x, y, z: 50, v: -.2, s: n < 5 ? RUMO.partes[n - 1] + '!' : 'Foguete pronto!', cor: '#ffe27a', k: 1.7 }); } RUMO.n = n;
   const p = obraR(); if (!S.lab.lua && !S.lab.nave && p.pago > 0 && n < 5 && Math.random() < dt * 5) faisca(x + sorte(-1, 1), y + sorte(-1, 1), 10 + n * 38, 2, ['#ffd84a', '#ffffff']);
-  if (!dentro(eu, p)) RUMO.fora = true; else if (RUMO.fora && !eu.anda && !NAVL.est) { const f = rumo().fase; if (f === 'missoes' || f === 'evoluir') { RUMO.fora = false; abreEvolucao(); } else if (vaiLua() && !NAVE.est) { RUMO.fora = false; embarca(); } }
+  esperaVoo(dt); if (podeLua()) RUMO.fora = false; else if (!dentro(eu, p)) RUMO.fora = true; else if (RUMO.fora && !eu.anda && !NAVL.est) { const f = rumo().fase; if (f === 'missoes' || f === 'evoluir') { RUMO.fora = false; abreEvolucao(); } else if (vaiLua() && !NAVE.est) { RUMO.fora = false; embarca(); } }
   /* uma vez: o que é a missão final, e quando as missões acabam */
   if (!S.dicas.rumo2 && !S.lab.lua && p.ve()) { S.dicas.rumo2 = 1; S.depois.push({ t: 1.5, f: () => { festa(x, y, 90); if (noLaco) { foca(x, y, 4); faixa('Missões completas!', 'Junte $2 bilhões e construa o foguete da Lua, no pátio.', 'nave'); } } }); }
 }
@@ -39,6 +39,6 @@ function desFogueteLua(bota) {
   });
 }
 function rotuloRumo() {
-  if (NAVL.est || dist(eu, { x: RUMO.base[0], y: RUMO.base[1] }) > 9) return; const R_ = rumo(), t = { missoes: 'Rumo às estrelas ' + R_.feitas + '/' + R_.M.length, obra: '$' + dinheiro(R_.tem) + ' / $2B', embarque: 'Embarcar!' }[R_.fase]; if (!t) return; const q = iso(...RUMO.base, 216);
+  if (NAVL.est || dist(eu, { x: RUMO.base[0], y: RUMO.base[1] }) > 9) return; const R_ = rumo(), t0 = { missoes: 'Rumo às estrelas ' + R_.feitas + '/' + R_.M.length, obra: '$' + dinheiro(R_.tem) + ' / $2B', embarque: 'Embarcar!' }[R_.fase], t = podeLua() ? textoIda() : t0; if (!t) return; const q = iso(...RUMO.base, 216);
   rot(cx(q[0]), Math.max(cy(q[1]), 150 / zoom), () => { const b = balao(0, 0, larg(t) + 28, 21, '#ffd84a'); icone('nave', b[0] + 11, b[1] + 11); escreve(g, t, b[0] + 21, b[1] + 4.5, TINTA); }, MIUDO);
 }

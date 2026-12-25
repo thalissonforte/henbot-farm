@@ -127,7 +127,7 @@ div.minhas{display:flex;align-items:center;gap:8px;padding:8px 0}div.minhas b{fl
 #lb-j{position:relative;text-align:center;padding:14px 10px}#lb-j .xis{position:absolute;right:-2px;top:-2px;width:40px;height:36px;background:var(--linha);color:var(--tinta);font-size:15px}#lb-j h2{padding:0 34px;margin:0 0 8px}#lb-c{display:grid;gap:8px}#lb-c button:active{transform:translateY(1px)}
 .lb-par{display:flex;align-items:center;justify-content:center;gap:10px}.lb-par i{font-style:normal;font-size:24px;font-weight:800}.lb-pai{display:grid;justify-items:center;gap:1px;min-width:112px;padding:6px 6px 7px;background:var(--fundo);border:2px solid var(--linha);border-bottom-width:5px}.lb-pai.at{box-shadow:0 0 0 3px #ffb52e}.lb-pai b{font-size:14px;font-weight:800}.lb-pai small{font-size:11.5px;font-weight:600;color:var(--fraco)}
 .lb-ch{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;background:#1f2947;padding:6px 2px;font-size:11.5px;font-weight:700}.lb-ch b{display:block;font-size:16px;font-weight:800}#lb-c .lb-n{margin:0;font-size:12.5px;font-weight:600;line-height:1.3}
-.lb-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(50px,1fr));gap:4px;max-height:168px;overflow-y:auto;overscroll-behavior:contain;padding:3px}.lb-g.seis{grid-template-columns:repeat(6,1fr);max-height:none;padding:0}.lb-c{position:relative;display:grid;place-items:center;padding:2px 0;background:var(--fundo);border-bottom:4px solid var(--linha);min-width:0}.lb-c.at{box-shadow:0 0 0 3px #ffb52e;z-index:1}.lb-c .selo+.selo{position:absolute;right:0;top:0}
+.lb-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(50px,1fr));gap:4px;max-height:168px;overflow-y:auto;overscroll-behavior:contain;padding:3px}.lb-g.seis{grid-template-columns:repeat(6,1fr);max-height:none;padding:0}.lb-g.tres{grid-template-columns:repeat(3,1fr)}.lb-c small{font-size:11.5px;font-weight:700}.lb-c{position:relative;display:grid;place-items:center;padding:2px 0;background:var(--fundo);border-bottom:4px solid var(--linha);min-width:0}.lb-c.at{box-shadow:0 0 0 3px #ffb52e;z-index:1}.lb-c .selo+.selo{position:absolute;right:0;top:0}
 .lb-l{display:grid;gap:4px;padding:5px 5px 6px 7px;border-left:5px solid;background:#0000000d}.lb-l.ok{background:#ffd84a55}.lb-cab{display:flex;justify-content:space-between;align-items:baseline;font-size:14px}.lb-cab b{font-weight:800}.lb-cab small{font-size:11.5px;font-weight:700;color:var(--fraco)}.lb-l.ok small{color:var(--bom)}
 .lb-t{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.lb-t .premio b{font-size:16px}.premio small.falta{color:#ffb37a;font-weight:800}
 /* os cartões largos da esquerda não alargam a coluna: senão o prêmio de nível empurra os botões da direita para fora da tela */#cx-rumo,#cx-frio,#cx-ord{width:max-content;margin-right:-120px}@media(max-width:350px){#nivel.tem{grid-template-columns:auto;padding:0 6px 3px}#nivel.tem #nv-i{display:none}#nv-p{font-size:13px}}#cx-rumo{height:auto;padding:4px 8px 5px 3px;gap:5px;background:linear-gradient(#fff2b0,#ffc93c);color:#4a2c00;border-color:#fff}#cx-rumo.pressa{animation:brilho 1s infinite alternate}.ru{display:grid;gap:3px;text-align:left}.ru b{font-size:14px;font-weight:800;line-height:1}.ru-l{display:flex;align-items:center;gap:6px}.ru-b{display:block;width:62px;height:8px;background:#7a4a0055}.ru-b i{display:block;height:100%;width:0;background:#1f7fd0;transition:width .35s}.ru em{font-style:normal;font-size:12.5px;font-weight:800;line-height:1}
@@ -135,6 +135,11 @@ div.minhas{display:flex;align-items:center;gap:8px;padding:8px 0}div.minhas b{fl
 .ev-l{display:grid;gap:5px;padding:7px 8px 8px;background:var(--fundo);text-align:left}.ev-cab{display:flex;align-items:center;gap:7px;font-size:16px}.ev-cab b{font-weight:800;flex:1}.ev-cab em{font-style:normal;font-weight:800;font-size:17px;color:var(--bom)}.ev-b{display:block;height:9px;background:var(--linha)}.ev-b i{display:block;height:100%}.ev-i{display:grid;grid-template-columns:28px 1fr auto 62px;gap:7px;align-items:center;font-size:13.5px;font-weight:700}.ev-i small{font-size:12.5px;font-weight:700;color:var(--fraco)}.ev-i .compra{min-width:0;height:36px;font-size:13px;background:var(--bom);color:var(--papel);box-shadow:none}
 #sim-b{pointer-events:auto;touch-action:none;min-width:190px;height:62px;padding:0 22px;background:#ffb52e;color:#2a1a00;border:3px solid #7a4a00;box-shadow:inset 0 -7px #0003;font-size:24px;font-weight:800}#sim-b:active:not(:disabled){transform:translateY(3px);box-shadow:inset 0 -3px #0003}#sim-b:disabled{background:#8b92a5}
 #topo{transition:opacity .3s}body.lua #topo{opacity:0;pointer-events:none}body.lua #topo *{pointer-events:none!important}
+.cb-n{display:flex;gap:3px}.cb-n i{flex:1;height:7px;background:var(--linha)}.cb-n i.ok{background:#7dffc0}#lb-c .cb-p b{color:#7dffc0}.cb-l{display:grid;grid-template-columns:48px 1fr 48px;gap:10px;align-items:center}#lb-c .cb-l .op{font-size:24px;font-weight:800;line-height:1;padding:0}.cb-l .op:disabled,.cb-b:disabled{opacity:.4}#lb-c .sim:disabled{background:#8b92a5;color:#fff}#lb-c .cb-v{font-size:20px}
+.cb-b{-webkit-appearance:none;appearance:none;width:100%;min-width:0;height:44px;margin:0;background:linear-gradient(var(--linha),var(--linha)) center/100% 10px no-repeat;border-radius:0;touch-action:none}.cb-b::-webkit-slider-thumb{-webkit-appearance:none;width:26px;height:34px;background:#7dffc0;border:3px solid #15122e;border-radius:0}.cb-b::-moz-range-thumb{width:20px;height:28px;background:#7dffc0;border:3px solid #15122e;border-radius:0}
+/* granja lunar: os mesmos botões da Terra, nas cores da Lua */
+body.lunar{--papel:#171536;--borda:#a9a4ff;--linha:#2f2b5c;--destaque:#a9a4ff;--sobre:#15122e;--fundo:#262250;--compra:#6a4be0;--sombra:#4530a0;--fraco:#b9b6de;background:#0b0f26}
+.moeda.gelo{background:#8ff6ff;border-color:#1f7fa8;color:#1f7fa8}
 </style>
 </head>
 <body>
@@ -150,7 +155,7 @@ div.minhas{display:flex;align-items:center;gap:8px;padding:8px 0}div.minhas b{fl
   <div id="missoes"><button id="meta" type="button"><span id="mt-ic"></span><span id="mt-c"><span id="mt-l"><span id="mt-r"></span><span id="mt-5"></span></span><span id="mt-t"></span><span id="mt-f"><i id="mt-b"></i><em id="mt-n"></em></span></span><span id="mt-pr"><span id="mt-rc">Receber</span><span id="mt-v"></span></span></button><div id="minis" hidden><button id="mini0" class="mini" type="button"><span><i></i></span></button><button id="mini1" class="mini" type="button"><span><i></i></span></button></div></div>
   <div id="botoes"><button id="choca" type="button"><span id="v-choca"></span></button><button id="loja" type="button" hidden><span>Loja</span></button><button id="bt-equipe" type="button" hidden><span>Equipe</span></button></div>
 </div>
-<div id="painel" class="gaveta" role="dialog" aria-label="Loja" hidden><header><span>Loja</span><button id="fecha" class="xis" type="button" aria-label="Fechar a loja">X</button></header><nav id="abas" class="abas"></nav><div id="lista" class="lista"></div></div>
+<div id="painel" class="gaveta" role="dialog" aria-label="Loja" hidden><header><span id="pn-t">Loja</span><button id="fecha" class="xis" type="button" aria-label="Fechar">X</button></header><nav id="abas" class="abas"></nav><div id="lista" class="lista"></div></div>
 <div id="equipe" class="gaveta" role="dialog" aria-label="Equipe" hidden><header><button id="eq-volta" type="button" aria-label="Voltar às áreas" hidden>‹</button><span id="eq-t">Equipe</span><small id="eq-folha"></small><button id="eq-ajuda" type="button" aria-label="Como funciona a equipe">?</button><button id="eq-fecha" class="xis" type="button" aria-label="Fechar a equipe">X</button></header><div id="eq-lista" class="lista"></div></div>
 <div id="mapa" class="gaveta" role="dialog" aria-label="Mapa" hidden><header><span>Mapa</span><button id="mapa-x" class="xis" type="button" aria-label="Fechar o mapa">X</button></header><canvas id="mapa-c" aria-hidden="true"></canvas><div id="mapa-l" class="lista"></div></div>
 <div id="ferram" class="gaveta" role="dialog" aria-label="Ferramentas" hidden><header><span>Ferramentas</span><button id="fe-x" class="xis" type="button" aria-label="Fechar as ferramentas">X</button></header><div id="fe-lista" class="lista"></div></div>
@@ -160,45 +165,55 @@ div.minhas{display:flex;align-items:center;gap:8px;padding:8px 0}div.minhas b{fl
 <div id="encom" class="fundo" role="dialog" aria-modal="true" aria-labelledby="en-t" hidden><div id="en-j" class="janela"><button id="en-x" class="xis" type="button" aria-label="Fechar">X</button><h2 id="en-t">Encomendas</h2><p>Escolha uma e entregue no prazo</p><div id="en-l"></div></div></div>
 <div id="labj" class="fundo" role="dialog" aria-modal="true" aria-labelledby="lb-t" hidden><div class="janela" id="lb-j"><button id="lb-x" class="xis" type="button" aria-label="Fechar">X</button><h2 id="lb-t"></h2><div id="lb-c"></div></div></div>
 <div id="visual" class="fundo" role="dialog" aria-modal="true" aria-labelledby="vs-t" hidden><div class="janela"><h2 id="vs-t">Opções</h2><div id="vs-teste" hidden><h3>Dinheiro para teste</h3><div id="vs-din" class="ops"></div></div><h3>Som</h3><div id="vs-sons" class="ops"></div><h3>Câmera</h3><div id="vs-cam" class="ops"></div><h3>Jogo salvo</h3><div id="vs-jogos" class="ops"></div><div class="ops"><button id="vs-copia" class="op" type="button">Copiar progresso</button><button id="vs-cola" class="op" type="button">Colar progresso</button><button id="vs-volta" class="op" type="button" hidden>Voltar a uma cópia</button></div><p id="vs-msg" role="status" hidden></p><textarea id="vs-cod" rows="3" aria-label="Código do progresso" autocomplete="off" autocapitalize="off" spellcheck="false" hidden></textarea><div id="vs-copias" hidden></div><button id="vs-usa" class="sim" type="button" hidden>Usar este progresso</button><button id="vs-ok" class="sim" type="button">Pronto</button><button id="vs-zera" type="button">Recomeçar do zero</button></div></div>
-<script src="js/01-regras.js?v=5dc55381"></script>
-<script src="js/02-loja.js?v=5dc55381"></script>
-<script src="js/03-pixel.js?v=5dc55381"></script>
-<script src="js/04-bonecos.js?v=5dc55381"></script>
-<script src="js/05-cenario.js?v=5dc55381"></script>
-<script src="js/06-futuro.js?v=5dc55381"></script>
-<script src="js/06a-lotes.js?v=5dc55381"></script>
-<script src="js/06b-som.js?v=5dc55381"></script>
-<script src="js/07-preparo.js?v=5dc55381"></script>
-<script src="js/08-vida.js?v=5dc55381"></script>
-<script src="js/09-fabrica.js?v=5dc55381"></script>
-<script src="js/09a-caminhao.js?v=5dc55381"></script>
-<script src="js/09b-voador.js?v=5dc55381"></script>
-<script src="js/09c-renda.js?v=5dc55381"></script>
-<script src="js/09d-usina.js?v=5dc55381"></script>
-<script src="js/09e-equipe.js?v=5dc55381"></script>
-<script src="js/09f-lugares.js?v=5dc55381"></script>
-<script src="js/09g-trabalho.js?v=5dc55381"></script>
-<script src="js/09h-mapa.js?v=5dc55381"></script>
-<script src="js/09i-cena.js?v=5dc55381"></script>
-<script src="js/09j-ferramentas.js?v=5dc55381"></script>
-<script src="js/09j2-gravacao.js?v=5dc55381"></script>
-<script src="js/09k-ambiente.js?v=5dc55381"></script>
-<script src="js/09l-cidade.js?v=5dc55381"></script>
-<script src="js/09m-heliporto.js?v=5dc55381"></script>
-<script src="js/09n-data.js?v=5dc55381"></script>
-<script src="js/09o-hacker.js?v=5dc55381"></script>
-<script src="js/09p-album.js?v=5dc55381"></script>
-<script src="js/09q-lab.js?v=5dc55381"></script>
-<script src="js/09r-lab-desenho.js?v=5dc55381"></script>
-<script src="js/09s-lua.js?v=5dc55381"></script>
-<script src="js/09t-evolucao.js?v=5dc55381"></script>
-<script src="js/09u-foguete.js?v=5dc55381"></script>
-<script src="js/10-tela.js?v=5dc55381"></script>
-<script src="js/11-painel.js?v=5dc55381"></script>
-<script src="js/12-controles.js?v=5dc55381"></script>
-<script src="js/12a-nivel.js?v=5dc55381"></script>
-<script src="js/13-metas.js?v=5dc55381"></script>
-<script src="js/14-salvar.js?v=5dc55381"></script>
-<script src="js/15-inicio.js?v=5dc55381"></script>
+<script src="js/01-regras.js?v=74066c78"></script>
+<script src="js/02-loja.js?v=74066c78"></script>
+<script src="js/03-pixel.js?v=74066c78"></script>
+<script src="js/04-bonecos.js?v=74066c78"></script>
+<script src="js/05-cenario.js?v=74066c78"></script>
+<script src="js/06-futuro.js?v=74066c78"></script>
+<script src="js/06a-lotes.js?v=74066c78"></script>
+<script src="js/06b-som.js?v=74066c78"></script>
+<script src="js/07-preparo.js?v=74066c78"></script>
+<script src="js/08-vida.js?v=74066c78"></script>
+<script src="js/09-fabrica.js?v=74066c78"></script>
+<script src="js/09a-caminhao.js?v=74066c78"></script>
+<script src="js/09b-voador.js?v=74066c78"></script>
+<script src="js/09c-renda.js?v=74066c78"></script>
+<script src="js/09d-usina.js?v=74066c78"></script>
+<script src="js/09e-equipe.js?v=74066c78"></script>
+<script src="js/09f-lugares.js?v=74066c78"></script>
+<script src="js/09g-trabalho.js?v=74066c78"></script>
+<script src="js/09h-mapa.js?v=74066c78"></script>
+<script src="js/09i-cena.js?v=74066c78"></script>
+<script src="js/09j-ferramentas.js?v=74066c78"></script>
+<script src="js/09j2-gravacao.js?v=74066c78"></script>
+<script src="js/09k-ambiente.js?v=74066c78"></script>
+<script src="js/09l-cidade.js?v=74066c78"></script>
+<script src="js/09m-heliporto.js?v=74066c78"></script>
+<script src="js/09n-data.js?v=74066c78"></script>
+<script src="js/09o-hacker.js?v=74066c78"></script>
+<script src="js/09p-album.js?v=74066c78"></script>
+<script src="js/09q-lab.js?v=74066c78"></script>
+<script src="js/09r-lab-desenho.js?v=74066c78"></script>
+<script src="js/09s-lua.js?v=74066c78"></script>
+<script src="js/09t-evolucao.js?v=74066c78"></script>
+<script src="js/09u-foguete.js?v=74066c78"></script>
+<script src="js/09v-lunar.js?v=74066c78"></script>
+<script src="js/09w-lunar-desenho.js?v=74066c78"></script>
+<script src="js/09x-base.js?v=74066c78"></script>
+<script src="js/09y-abducao.js?v=74066c78"></script>
+<script src="js/09z-base-desenho.js?v=74066c78"></script>
+<script src="js/09za-leite.js?v=74066c78"></script>
+<script src="js/09zb-leite-desenho.js?v=74066c78"></script>
+<script src="js/09zc-cambio.js?v=74066c78"></script>
+<script src="js/09zd-fusao-lua.js?v=74066c78"></script>
+<script src="js/09ze-fusao-lua-desenho.js?v=74066c78"></script>
+<script src="js/10-tela.js?v=74066c78"></script>
+<script src="js/11-painel.js?v=74066c78"></script>
+<script src="js/12-controles.js?v=74066c78"></script>
+<script src="js/12a-nivel.js?v=74066c78"></script>
+<script src="js/13-metas.js?v=74066c78"></script>
+<script src="js/14-salvar.js?v=74066c78"></script>
+<script src="js/15-inicio.js?v=74066c78"></script>
 </body>
 </html>

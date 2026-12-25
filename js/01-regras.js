@@ -39,7 +39,7 @@ const S = {
   /* nível da granja e missões. bonus = o que os prêmios somaram para sempre */
   xp: 0, niv: 1, premios: [], oferta: [null, null, null], bonus: {}, feitas: {}, mis: [null, null, null], nmis: 0, voos: 0, ultP: [],
   /* loja, encomendas, central e laboratório */
-  cidade: null, heli: null, data: null, lab: null,
+  cidade: null, heli: null, data: null, lab: null, lunar: null,
   /* hack = o que fica guardado; vil = o hacker que está na granja agora, que some ao fechar o jogo */
   hack: null, vil: null
 };

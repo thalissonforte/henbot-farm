@@ -31,50 +31,53 @@ const PEDIDOS = [
   { id: 'voos', tr: 2, ic: 'tesouro', n: () => 1, ja: () => S.voos, t: () => 'Pegue um prêmio no céu' }, { id: 'baterias', tr: 2, ic: 'bateria', se: () => S.usina, n: () => 4, ja: () => S.usadas, t: n => 'Use ' + n + ' baterias' }, { id: 'montes', tr: 2, ic: 'peca2', se: () => S.ferro, n: () => 4, ja: () => S.cavou, t: n => 'Reviste ' + n + ' montes' }, { id: 'anima', tr: 2, ic: 'equipe', se: () => S.pess.some(p => p.posto), n: () => 2, ja: () => S.ajudas, t: n => 'Anime a equipe ' + n + ' vezes' }
 ];
 /* as primeiras missões vêm sozinhas; depois, uma por trilha */
-const trilhas = () => S.nmis === 0 ? [0] : S.nmis === 1 ? [1] : [0, 1, 2];
+const trilhas = () => naLua() ? trilhasL() : S.nmis === 0 ? [0] : S.nmis === 1 ? [1] : [0, 1, 2];
 /* missão já cumprida não entra. quem ainda não pode aparecer espera a vez */
 function escolheMissao(l) {
   for (const m of METAS) if (tipoDe(m) === l && !S.feitas[m[0]]) { if (m[2]() >= m[1]) S.feitas[m[0]] = 1; else if (podeVir(m)) return { id: m[0] }; }
   const P = PEDIDOS.filter(p => p.tr === l && (!p.se || p.se())), Q = P.filter(p => p.id !== S.ultP[l]), p = (Q.length ? Q : P)[Math.random() * (Q.length || P.length) | 0]; if (!p) return null; S.ultP[l] = p.id; return { p: p.id, de: p.ja(), n: p.n(), pr: Math.max(40, redondo(Math.max(taxaBase() * 50, intacta(taxa) * 10))) };
 }
 /* a cada 5 missões recebidas o prêmio é um baú, com o dobro */
-const ehBau = () => S.nmis % 5 === 4;
+const nMis = () => naLua() ? S.lunar.nmis : S.nmis, ehBau = () => nMis() % 5 === 4;
 function verMissao(l) {
+  if (naLua()) return verMissaoL(l);
   let q = S.mis[l]; if (!q) { q = S.mis[l] = escolheMissao(l); if (!q) return null; } const b = ehBau() ? 2 : 1;
   if (q.p) { const p = PEDIDOS.find(x => x.id === q.p); if (p) { const v = lim(p.ja() - q.de, 0, q.n); return { ch: q.p + q.de, t: p.t(q.n), ic: p.ic, v, alvo: q.n, pr: q.pr * b, ok: v >= q.n }; } }
   const m = METAS.find(x => x[0] === q.id); if (!m) { S.mis[l] = null; return null; } const v = Math.min(m[1], m[2]()); return { ch: m[0], t: m[0], ic: m[4], v, alvo: m[1], pr: m[3] * b, ok: v >= m[1] };
 }
 const PASSOS = ['Pegue os ovos do chão', 'Entregue no balcão', 'Pegue o dinheiro no quadrado verde', 'Compre uma galinha no botão vermelho'];
+/* o passo do começo: o da Terra ou o da Lua, que recomeça */
+const passoA = () => naLua() ? S.lunar.passo : S.passo;
 /* ---------- cartão da missão ---------- */
 const MT = { i: -2, ok: false, preso: 0, l: 0 };
 function montaMeta(passo, ic, rot_, titulo, valor) {
   const c = $('mt-ic').querySelector('.selo'); if (c) c.remove(); $('mt-ic').prepend(selo(ic, 40, 2.05)); troca($('mt-r'), rot_); troca($('mt-t'), titulo); troca($('mt-v'), valor); const bau = ehBau();
-  const q = $('mt-pr').querySelector('.selo'); if (q) q.remove(); if (valor) $('mt-pr').prepend(selo(bau ? 'tesouro' : 'nota', bau ? 26 : 22, bau ? 1.5 : 1.15));
-  $('mt-5').hidden = passo; if (!passo) $('mt-5').replaceChildren(...[0, 1, 2, 3, 4].map(k => novo('i', (k < S.nmis % 5 ? 'ok' : k === S.nmis % 5 ? 'ja' : '') + (k === 4 ? ' bau' : ''))));
+  const q = $('mt-pr').querySelector('.selo'); if (q) q.remove(); if (valor) $('mt-pr').prepend(selo(bau ? 'tesouro' : naLua() ? 'cristal' : 'nota', bau ? 26 : 22, bau ? 1.5 : 1.15));
+  $('mt-5').hidden = passo; if (!passo) $('mt-5').replaceChildren(...[0, 1, 2, 3, 4].map(k => novo('i', (k < nMis() % 5 ? 'ok' : k === nMis() % 5 ? 'ja' : '') + (k === 4 ? ' bau' : ''))));
 }
 function anima(e, q, op) { if (!calmo.matches && e.animate) return e.animate(q, op); return null; }
 const TIPO = ['Vender', 'Construir', 'Equipe'];
 /* o cartão grande mostra uma missão; as outras duas ficam ao lado, só com ícone e barra. tocar numa troca de lugar, ou recebe se já terminou */
 const mini = [$('mini0'), $('mini1')].map(b => { b.addEventListener('click', () => { const l = +b.dataset.l, q = verMissao(l); if (!q) return; if (q.ok) recebeMeta(l, b); else { MT.l = l; atualizaMeta(); } }); return b; });
 function atualizaMeta() {
-  const b = $('meta'), passo = S.passo < 4, T = passo ? [] : trilhas(); if (!passo && !T.includes(MT.l)) MT.l = T[0];
-  { const R_ = T.filter(l => l !== MT.l); $('minis').hidden = !R_.length; R_.forEach((l, i) => { const q = verMissao(l), e = mini[i]; e.style.visibility = q ? '' : 'hidden'; if (!q) return; const c = l + q.ch; if (e.dataset.c !== c) { e.dataset.c = c; e.dataset.l = l; const s = e.querySelector('.selo'); if (s) s.remove(); e.prepend(selo(q.ic, 24, 1.25)); } e.classList.toggle('ok', q.ok); e.querySelector('i').style.width = q.v / q.alvo * 100 + '%'; e.setAttribute('aria-label', q.t + (q.ok ? '. Concluída. Receber $' + dinheiro(q.pr) : '. Ver esta missão')); }); }
-  if (MT.preso) return; const m = passo ? null : verMissao(MT.l), chave = passo ? 'p' + S.passo : m && MT.l + m.ch + ehBau(); b.hidden = !passo && !m; if (b.hidden) return;
-  if (MT.i !== chave) { MT.i = chave; MT.ok = false; if (passo) montaMeta(true, ['chip', 'balcao', 'nota', 'gal'][S.passo], 'Passo ' + (S.passo + 1) + ' de 4', PASSOS[S.passo], ''); else montaMeta(false, m.ic, TIPO[MT.l], m.t, '$' + dinheiro(m.pr)); b.className = passo ? 'passo' : ''; anima(b, [{ transform: 'translateY(30px) scale(.96)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 380, easing: 'cubic-bezier(.2,1.4,.4,1)' }); }
-  if (passo) { b.disabled = true; $('mt-b').style.width = S.passo * 25 + 6 + '%'; troca($('mt-n'), ''); return; }
-  $('mt-b').style.width = m.v / m.alvo * 100 + '%'; troca($('mt-n'), m.ok ? '' : dinheiro(m.v) + ' / ' + dinheiro(m.alvo)); b.disabled = !m.ok; b.setAttribute('aria-label', m.t + (m.ok ? '. Concluída. Receber $' : '. Prêmio de $') + dinheiro(m.pr));
+  const b = $('meta'), ps = passoA(), passo = ps < 4, T = passo ? [] : trilhas(); if (!passo && !T.includes(MT.l)) MT.l = T[0];
+  { const R_ = T.filter(l => l !== MT.l); $('minis').hidden = !R_.length; R_.forEach((l, i) => { const q = verMissao(l), e = mini[i]; e.style.visibility = q ? '' : 'hidden'; if (!q) return; const c = l + q.ch; if (e.dataset.c !== c) { e.dataset.c = c; e.dataset.l = l; const s = e.querySelector('.selo'); if (s) s.remove(); e.prepend(selo(q.ic, 24, 1.25)); } e.classList.toggle('ok', q.ok); e.querySelector('i').style.width = q.v / q.alvo * 100 + '%'; e.setAttribute('aria-label', q.t + (q.ok ? '. Concluída. Receber ' + cif(q.pr) : '. Ver esta missão')); }); }
+  if (MT.preso) return; const m = passo ? null : verMissao(MT.l), chave = passo ? 'p' + ps + naLua() : m && MT.l + m.ch + ehBau(); b.hidden = !passo && !m; if (b.hidden) return;
+  if (MT.i !== chave) { MT.i = chave; MT.ok = false; if (passo) montaMeta(true, (naLua() ? ['ovol', 'balcao', 'cristal', 'gal'] : ['chip', 'balcao', 'nota', 'gal'])[ps], 'Passo ' + (ps + 1) + ' de 4', (naLua() ? PASSOSL : PASSOS)[ps], ''); else montaMeta(false, m.ic, (naLua() ? TRILUA : TIPO)[MT.l], m.t, naLua() ? dinheiro(m.pr) : '$' + dinheiro(m.pr)); b.className = passo ? 'passo' : ''; anima(b, [{ transform: 'translateY(30px) scale(.96)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 380, easing: 'cubic-bezier(.2,1.4,.4,1)' }); }
+  if (passo) { b.disabled = true; $('mt-b').style.width = ps * 25 + 6 + '%'; troca($('mt-n'), ''); return; }
+  $('mt-b').style.width = m.v / m.alvo * 100 + '%'; troca($('mt-n'), m.ok ? '' : dinheiro(m.v) + ' / ' + dinheiro(m.alvo)); b.disabled = !m.ok; b.setAttribute('aria-label', m.t + (m.ok ? '. Concluída. Receber ' : '. Prêmio de ') + cif(m.pr));
   if (m.ok && !MT.ok) { MT.ok = true; som('pronta'); b.className = 'ok'; troca($('mt-r'), 'Missão concluída!'); $('mt-5').hidden = true; anima(b, [{ transform: 'scale(1)' }, { transform: 'scale(1.09) rotate(-1deg)' }, { transform: 'scale(.98) rotate(.6deg)' }, { transform: 'scale(1)' }], { duration: 520, easing: 'ease-out' }); }
 }
 /* moedas voam do cartão até o dinheiro lá em cima */
 function chuvaDeMoedas(n, de) {
   if (calmo.matches) return; const a = de.getBoundingClientRect(), z = $('cx-din').getBoundingClientRect(); if (!(a.width > 0)) return;
-  for (let i = 0; i < n; i++) { const e = novo('i', 'moeda', '$'), x = a.left + a.width / 2, y = a.top + a.height / 2, dx = sorte(-90, 90), dy = sorte(-120, -30); e.style.left = x + 'px'; e.style.top = y + 'px'; document.body.append(e);
+  for (let i = 0; i < n; i++) { const e = novo('i', naLua() ? 'moeda gelo' : 'moeda', naLua() ? '◆' : '$'), x = a.left + a.width / 2, y = a.top + a.height / 2, dx = sorte(-90, 90), dy = sorte(-120, -30); e.style.left = x + 'px'; e.style.top = y + 'px'; document.body.append(e);
     const an = anima(e, [{ transform: 'translate(-50%,-50%) scale(.3)' }, { transform: `translate(calc(-50% + ${dx}px),calc(-50% + ${dy}px)) scale(1.25) rotate(180deg)`, offset: .4, easing: 'ease-in' }, { transform: `translate(calc(-50% + ${z.left + 20 - x}px),calc(-50% + ${z.top + 14 - y}px)) scale(.6) rotate(400deg)` }], { duration: 760 + i * 45, easing: 'cubic-bezier(.1,.8,.3,1)' });
     if (an) an.onfinish = () => { e.remove(); anima($('cx-din'), [{ transform: 'scale(1)' }, { transform: 'scale(1.16)' }, { transform: 'scale(1)' }], { duration: 160 }); }; else e.remove(); }
 }
 function recebeMeta(l = MT.l, de) {
-  const q = S.passo >= 4 && trilhas().includes(l) && verMissao(l); if (!q || !q.ok) return false; const bau = ehBau(); if (S.mis[l].id) S.feitas[S.mis[l].id] = 1; S.mis[l] = null; S.nmis++; som(bau ? 'bau' : 'missao'); S.din += q.pr; S.total += q.pr; ganhaXp(NIVEL.missao);
-  festa(eu.x, eu.y, bau ? 90 : 45); S.txt.push({ x: eu.x, y: eu.y, z: 74, v: 0, s: '+$' + dinheiro(q.pr), cor: '#ffe27a', k: bau ? 2 : 1.6 }); chuvaDeMoedas(bau ? 22 : 12, de || $('mt-pr'));
+  const q = passoA() >= 4 && trilhas().includes(l) && verMissao(l); if (!q || !q.ok) return false; const bau = ehBau(), lua = naLua(); if (lua) { recebeL(q); som(bau ? 'bau' : 'missao'); } else { if (S.mis[l].id) S.feitas[S.mis[l].id] = 1; S.mis[l] = null; S.nmis++; som(bau ? 'bau' : 'missao'); S.din += q.pr; S.total += q.pr; ganhaXp(NIVEL.missao);
+  festa(eu.x, eu.y, bau ? 90 : 45); S.txt.push({ x: eu.x, y: eu.y, z: 74, v: 0, s: '+$' + dinheiro(q.pr), cor: '#ffe27a', k: bau ? 2 : 1.6 }); } chuvaDeMoedas(bau ? 22 : 12, de || $('mt-pr'));
   if (de) { atualizaMeta(); return q.t; }
   /* o cartão se despede antes de a próxima missão entrar */
   const an = anima($('meta'), [{ transform: 'none', opacity: 1 }, { transform: 'scale(1.06)', opacity: 1, offset: .3 }, { transform: 'translateY(-26px) scale(.9)', opacity: 0 }], { duration: 420, easing: 'ease-in' }); if (an) { MT.preso = 1; an.onfinish = () => { MT.preso = 0; atualizaMeta(); }; } else atualizaMeta(); return q.t;

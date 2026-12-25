@@ -10,6 +10,7 @@ const troca = (e, t) => { if (e.textContent !== t) e.textContent = t; }, temLoja
 /* ---------- topo e botões, atualizados algumas vezes por segundo ---------- */
 let mostra$ = 0;
 function atualizaTopo() {
+  if (naLua()) { topoLunar(); return; }
   /* o número do dinheiro sobe rolando, para dar gosto */
   const d = S.din - mostra$; mostra$ = Math.abs(d) < 2 ? S.din : mostra$ + d * .35; troca($('v-din'), dinheiro(mostra$));
   /* renda calculada: só muda com compra ou melhoria, e pulsa quando sobe */
@@ -37,7 +38,7 @@ function avisosTopo() {
 for (const [b, l] of [['cx-bus', 'cidade'], ['cx-enc', 'heli'], ['cx-ord', 'data'], ['cx-frio', '']]) $(b).addEventListener('click', () => vaiLugar(lugaresM().find(q => q.id === (l || (S.data.testes >= VOOS.length ? 'lab' : 'data')))));
 /* ---------- primeiras vezes: só três destaques, um por vez: galinha, receber a primeira missão e loja ---------- */
 function destaque() {
-  if (CENA || parado() || ['painel', 'equipe', 'mapa', 'ferram'].some(i => !$(i).hidden)) return null; const galinha = totalGal() < S.vagas && S.din >= R.galinha(totalGal()), loja = temLoja() && abas().some(a => a.itens.some(pode));
+  if (CENA || parado() || ['painel', 'equipe', 'mapa', 'ferram'].some(i => !$(i).hidden)) return null; if (naLua()) return destaqueL(); const galinha = totalGal() < S.vagas && S.din >= R.galinha(totalGal()), loja = temLoja() && abas().some(a => a.itens.some(pode));
   if (S.passo === 3) return galinha ? 'choca' : null; if (S.passo < 3) return null;
   if (S.nmis === 0 && verMissao(0) && verMissao(0).ok) return 'meta'; return S.nmis === 1 && S.compras < 2 && loja ? 'loja' : null;
 }
@@ -47,21 +48,22 @@ function mostraDestaque() {
 }
 /* ---------- loja ---------- */
 const linhas = [];
-function abre(i) {
-  const A_ = abas(); ui.aba = lim(i, 0, A_.length - 1); S.viu = true; const nav = $('abas'), lista = $('lista'); $('painel').hidden = false; $('baixo').hidden = true; $('faixa').hidden = true;
-  nav.replaceChildren(...A_.map((a, j) => { const b = novo('button', j === ui.aba ? 'aba at' : 'aba', a.aba); b.type = 'button'; b.setAttribute('aria-pressed', j === ui.aba); b.addEventListener('click', () => { ui.aberto = null; abre(j); }); return b; })); if (nav.children[ui.aba].scrollIntoView) nav.children[ui.aba].scrollIntoView({ block: 'nearest', inline: 'nearest' });
+/* eq: abre a equipe da Lua, que usa a mesma janela da loja */
+function abre(i, eq = 0) {
+  const A_ = abas().filter(a => !!a.eq === !!eq); troca($('pn-t'), eq ? 'Equipe' : 'Loja'); $('abas').hidden = !!eq; ui.aba = lim(i, 0, A_.length - 1); S.viu = true; const nav = $('abas'), lista = $('lista'); $('painel').hidden = false; $('baixo').hidden = true; $('faixa').hidden = true;
+  nav.replaceChildren(...A_.map((a, j) => { const b = novo('button', j === ui.aba ? 'aba at' : 'aba', a.aba); b.type = 'button'; b.setAttribute('aria-pressed', j === ui.aba); b.addEventListener('click', () => { ui.aberto = null; abre(j, eq); }); return b; })); if (nav.children[ui.aba].scrollIntoView) nav.children[ui.aba].scrollIntoView({ block: 'nearest', inline: 'nearest' });
   linhas.length = 0; lista.replaceChildren(...A_[ui.aba].itens.map(it => {
-    const li = novo('div', 'item'), info = novo('button', 'info'), tx = novo('span', 'tx'), nome = novo('b'), faz = novo('span', 'faz', it.faz), v = novo('span', 'val'), pi = novo('span', 'pips'), aj = novo('i', 'aj', '?'), compra = novo('button', 'compra'), dica = novo('p', 'dica', it.dica), ic = selo(it.id, 44, 2.35);
+    const li = novo('div', 'item'), icn = it.ic || it.id, info = novo('button', 'info'), tx = novo('span', 'tx'), nome = novo('b'), faz = novo('span', 'faz', it.faz), v = novo('span', 'val'), pi = novo('span', 'pips'), aj = novo('i', 'aj', '?'), compra = novo('button', 'compra'), dica = novo('p', 'dica', it.dica), ic = selo(icn, 44, 2.35);
     info.type = compra.type = 'button'; tx.append(nome, faz, v, pi); info.append(ic, tx, aj); li.append(info, compra, dica); dica.hidden = ui.aberto !== it.id;
     info.addEventListener('click', () => { const ab = dica.hidden; for (const l of linhas) l.dica.hidden = true; dica.hidden = !ab; ui.aberto = ab ? it.id : null; info.setAttribute('aria-expanded', ab); });
-    compra.addEventListener('click', () => { if (melhora(it)) { li.classList.remove('pulo'); void li.offsetWidth; li.classList.add('pulo'); repinta(ic, it.id, 44, 2.35); atualizaTopo(); } });
+    compra.addEventListener('click', () => { if (melhora(it)) { li.classList.remove('pulo'); void li.offsetWidth; li.classList.add('pulo'); repinta(ic, icn, 44, 2.35); atualizaTopo(); } });
     linhas.push({ it, li, nome, v, pi, compra, dica }); return li;
   })); atualizaLoja();
 }
 function atualizaLoja() {
   for (const { it, li, nome, v, pi, compra } of linhas) {
-    const n = S.n[it.id], c = precoDe(it), fa = it.falta && it.falta(); troca(nome, nomeDe(it)); troca(v, fa || (c === undefined ? comBonus(it.id, n) : comBonus(it.id, n) + ' → ' + comBonus(it.id, n + 1)));
-    v.classList.toggle('erro', !!fa); troca(compra, c === undefined ? 'Máximo' : '$' + dinheiro(c)); compra.disabled = !pode(it); compra.classList.toggle('max', c === undefined); compra.setAttribute('aria-label', nomeDe(it) + ': ' + (c === undefined ? 'no máximo' : 'comprar por $' + dinheiro(c)));
+    const n = nivelI(it), c = precoDe(it), fa = it.falta && it.falta(); troca(nome, nomeDe(it)); troca(v, fa || (c === undefined ? comBonus(it.id, n) : comBonus(it.id, n) + ' → ' + comBonus(it.id, n + 1)));
+    v.classList.toggle('erro', !!fa); troca(compra, c === undefined ? 'Máximo' : cif(c)); compra.disabled = !pode(it); compra.classList.toggle('max', c === undefined); compra.setAttribute('aria-label', nomeDe(it) + ': ' + (c === undefined ? 'no máximo' : 'comprar por ' + cif(c)));
     if (pi.childElementCount !== it.p.length) pi.replaceChildren(...it.p.map(() => novo('i'))); for (let j = 0; j < it.p.length; j++) if (pi.children[j]) pi.children[j].classList.toggle('ok', j < n); li.classList.toggle('trava', !!fa); compra.classList.remove('pula');
   }
   chamaCompra();
@@ -72,7 +74,7 @@ function fecha() { $('equipe').hidden = $('mapa').hidden = $('ferram').hidden = 
 
 /* ---------- avisos e escolha de visual ---------- */
 function aviso(titulo, texto, botao = 'Continuar', f, figura) { fecha(); $('av-f').replaceChildren(...(figura ? [figura] : [])); troca($('av-t'), titulo); troca($('av-p'), texto); troca($('av-b'), botao); $('aviso').hidden = false; ui.depois = f; $('av-b').focus({ preventScroll: true }); }
-const parado = () => !$('aviso').hidden || !$('visual').hidden || !$('premio').hidden || !$('encom').hidden || !$('labj').hidden || LUAC.t >= 0;
+const parado = () => !$('aviso').hidden || !$('visual').hidden || !$('premio').hidden || !$('encom').hidden || !$('labj').hidden || LUAC.t >= 0 || VIA.t >= 0;
 function mudaFonte() { document.documentElement.style.setProperty('--fonte', FONTES[FONTE][1]); }
 function abreVisual() {
   $('vs-cam').replaceChildren(...CAMERAS.map(([n], i) => { const b = novo('button', i === modoCam ? 'op at' : 'op', n); b.type = 'button'; b.setAttribute('aria-pressed', i === modoCam); b.addEventListener('click', () => { trocaCamera(i); abreVisual(); }); return b; }));
@@ -99,7 +101,7 @@ function mostraCamera() { const n = CAMERAS[modoCam][0]; $('zoom').setAttribute(
 function trocaCamera(i) { mudaCamera(i); mostraCamera(); }
 $('zoom').addEventListener('click', () => { trocaCamera(modoCam + 1); troca($('zm-t'), 'Câmera: ' + CAMERAS[modoCam][0].toLowerCase()); $('zm-t').hidden = false; clearTimeout(tCam); tCam = setTimeout(() => { $('zm-t').hidden = true; }, 1400); });
 /* a loja abre onde há algo que dá para comprar: a aba nova pode estar fora da tela */
-$('loja').addEventListener('click', () => { const A = abas(), i = ui.aba || 0; abre(A[i] && A[i].itens.some(pode) ? i : Math.max(0, A.findIndex(a => a.itens.some(pode)))); }); $('fecha').addEventListener('click', fecha); $('opcoes').addEventListener('click', abreVisual); $('vs-ok').addEventListener('click', () => { if (travado) location.reload(); $('visual').hidden = true; });
+$('loja').addEventListener('click', () => { const A = abas().filter(a => !a.eq), i = ui.aba || 0; abre(A[i] && A[i].itens.some(pode) ? i : Math.max(0, A.findIndex(a => a.itens.some(pode)))); }); $('fecha').addEventListener('click', fecha); $('opcoes').addEventListener('click', abreVisual); $('vs-ok').addEventListener('click', () => { if (travado) location.reload(); $('visual').hidden = true; });
 $('av-b').addEventListener('click', () => { $('aviso').hidden = true; if (ui.depois) ui.depois(); ui.depois = null; });
 let certeza = 0; $('vs-zera').addEventListener('click', () => { if (!certeza) { certeza = 1; troca($('vs-zera'), 'Toque de novo para recomeçar o Jogo ' + jogoN()); setTimeout(() => { certeza = 0; troca($('vs-zera'), 'Recomeçar do zero'); }, 3000); return; } apagaJogo(); });
 /* ícones fixos do topo e dos botões. refeitos quando a fábrica abre */

@@ -107,7 +107,7 @@ function montaEquipe() { const [t, L] = TELAS[eq.tela](), f = folha(); troca($('
 /* renova os números sem trocar os botões debaixo do dedo */
 function renovaEquipe() { if (!eq.dedo && eq.tela !== 'ajuda') montaEquipe(); }
 $('eq-lista').addEventListener('pointerdown', () => { eq.dedo = true; }); for (const e of ['pointerup', 'pointercancel']) addEventListener(e, () => { setTimeout(() => { eq.dedo = false; }, 350); });
-$('eq-fecha').addEventListener('click', fechaEquipe); $('bt-equipe').addEventListener('click', () => abreEquipe()); $('eq-volta').addEventListener('click', () => irEq('areas')); $('eq-ajuda').addEventListener('click', () => { eq.volta = eq.tela; irEq('ajuda'); });
+$('eq-fecha').addEventListener('click', fechaEquipe); $('bt-equipe').addEventListener('click', () => naLua() ? abre(0, 1) : abreEquipe()); $('eq-volta').addEventListener('click', () => irEq('areas')); $('eq-ajuda').addEventListener('click', () => { eq.volta = eq.tela; irEq('ajuda'); });
 /* tocar na pessoa, pedindo emprego ou trabalhando, abre a escolha da área */
 function tocaPessoa(x, y) { const m = Math.max(15, 22 * dpr / k), L = S.pess.map(p => [p, iso(ondeEsta(p).x, ondeEsta(p).y)]).filter(([p, q]) => Math.abs(x - q[0]) < m + (p.posto ? 0 : 12) && y < q[1] + 8 && y > q[1] - (p.posto ? 58 : 58 + 18 * LT)); if (!L.length) return false; abreEquipe(); return true; }
 

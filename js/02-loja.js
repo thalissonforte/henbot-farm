@@ -51,11 +51,11 @@ const ITEM = {}; for (const a of LOJA) for (const i of a.itens) { ITEM[i.id] = i
 /* a fábrica traz níveis novos e nomes modernos para os itens antigos */
 function modernizaLoja() { for (const i in ITEM) { const q = ITEM[i]; if (q.v2 && q.p.length === q.base) { q.v = q.v.concat(q.v2); q.p = q.p.concat(q.p2); } } }
 /* o prêmio de nível multiplica o valor do item; na mochila, em ovos inteiros */
-const bonus = id => 1 + (S.bonus[id] || 0), comB = (id, v) => id === 'bolsa' ? Math.round(v * bonus(id)) : S.bonus[id] ? v * bonus(id) : v, comBonus = (id, n) => ITEM[id].mostra(comB(id, ITEM[id].v[n]));
-const val = id => comB(id, ITEM[id].v[S.n[id]]), precoDe = i => i.p[S.n[i.id]], pode = i => precoDe(i) !== undefined && !(i.falta && i.falta()) && S.din >= precoDe(i), nomeDe = i => S.fase > 1 && i.nome2 ? i.nome2 : i.nome;
-const abas = () => LOJA.filter(a => (!a.fase || S.fase >= a.fase) && (!a.se || a.se()));
+const bonus = id => 1 + (S.bonus[id] || 0), comB = (id, v) => id === 'bolsa' ? Math.round(v * bonus(id)) : S.bonus[id] ? v * bonus(id) : v, comBonus = (id, n) => ITEML[id] ? ITEML[id].mostra(ITEML[id].v[n]) : ITEM[id].mostra(comB(id, ITEM[id].v[n]));
+const val = id => comB(id, ITEM[id].v[S.n[id]]), nivelI = i => i.lua ? nivelL(i.id) : S.n[i.id], precoDe = i => i.p[nivelI(i)], pode = i => precoDe(i) !== undefined && !(i.falta && i.falta()) && (i.lua ? S.lunar.cr : S.din) >= precoDe(i), nomeDe = i => S.fase > 1 && i.nome2 ? i.nome2 : i.nome;
+const abas = () => (naLua() ? LOJAL : LOJA).filter(a => (!a.fase || S.fase >= a.fase) && (!a.se || a.se()));
 function melhora(i) {
-  if (!pode(i)) return false; S.din -= precoDe(i); S.n[i.id]++; S.compras++; if (S.passo < 4) S.passo = 4; som('compra'); ganhaXp(NIVEL.melhoria); aplicaItem(i); return true;
+  if (!pode(i)) return false; if (i.lua) return melhoraL(i); S.din -= precoDe(i); S.n[i.id]++; S.compras++; if (S.passo < 4) S.passo = 4; som('compra'); ganhaXp(NIVEL.melhoria); aplicaItem(i); return true;
 }
 /* o que muda no desenho ou no chão quando o item sobe de nível */
 function aplicaItem(i) {

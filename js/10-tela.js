@@ -12,8 +12,8 @@ function mede() {
 const CAMERAS = [['Perto', 1], ['Média', .68], ['Longe', .44]]; let base = 1, modoCam = 0, zoom = 1, LT = 1;
 /* k = pontos da tela por unidade do jogo; LT aumenta rótulos e prêmios quando a câmera se afasta, para continuarem legíveis */
 function escala() { const w = W, h = H; k = base * zoom; W = innerWidth * dpr / k; H = innerHeight * dpr / k; LT = Math.pow(1 / zoom, .78); if (w) { alvoCam.x -= (W - w) / 2; alvoCam.y -= (H - h) / 2; } }
-function mudaCamera(i) { modoCam = (i + CAMERAS.length) % CAMERAS.length; if (calmo.matches) { zoom = CAMERAS[modoCam][1]; escala(); } }
-function aproxima(dt) { if (CENA) return; const z = CAMERAS[modoCam][1]; if (zoom === z) return; zoom += (z - zoom) * Math.min(1, dt * 9); if (Math.abs(z - zoom) < .004) zoom = z; escala(); }
+function mudaCamera(i) { modoCam = (i + CAMERAS.length) % CAMERAS.length; if (calmo.matches) { zoom = CAMERAS[modoCam][1] * (naLua() ? 1.04 : 1); escala(); } }
+function aproxima(dt) { if (CENA) return; const z = CAMERAS[modoCam][1] * (naLua() ? 1.04 : 1); if (zoom === z) return; zoom += (z - zoom) * Math.min(1, dt * 9); if (Math.abs(z - zoom) < .004) zoom = z; escala(); }
 /* Q = tamanho dos rótulos dentro do mundo; RAIO = controle de movimento */
 const MIUDO = .68; // balões de contagem (cliente e caminhão), em relação aos outros rótulos
 const Q = .7, RAIO = 24, raio = () => RAIO / zoom;
@@ -34,6 +34,7 @@ const elipse = (x, y, r, c, a = 1) => { g.globalAlpha = a; g.fillStyle = c; g.be
 const sombra = (x, y, w) => { const p = iso(x, y); elipse(cx(p[0]) + 2, cy(p[1]), w * 1.15, '#261832', .24); };
 /* ícones de até 16 x 16, centro em x,y */
 function icone(n, x, y) {
+  if (ICL[n]) { ICL[n](x, y); return; }
   const r = (a, b, w, h, c) => { g.fillStyle = c; g.fillRect(x + a, y + b, w, h); }, v = (p, c) => { g.fillStyle = c; g.beginPath(); p.forEach((q, i) => g[i ? 'lineTo' : 'moveTo'](x + q[0], y + q[1])); g.fill(); };
   if (n === 'chip') desOvo(g, x, y + 7, 1.15, S.n.ovo);
   if (n === 'raio') raioI(x, y, 1.15); if (n === 'bateria') desBateria(g, x, y + 7.5, 1.05); if (n === 'equipe') { for (const [a, c] of [[-4, '#8c98ad'], [4, '#c3ccdb']]) { bola(g, x + a, y - 3, 3.600, c); placaR(g, x + a - 4, y + 1.200, 8, 6, 2.400, a < 0 ? '#3f7fc4' : '#e2478c'); placaR(g, x + a - 3, y - 4.200, 5, 2, 1, VIS); } }
@@ -144,6 +145,7 @@ function chaoMundo() {
 /* desenho no chão de cada área, para saber o que se entrega ali */
 function marca(z, n, a = .55) { const q = iso(z.x + z.w / 2, z.y + z.h / 2); g.globalAlpha = a; g.save(); g.translate(cx(q[0]), cy(q[1])); g.scale(.95, .8); icone(n, 0, 0); g.restore(); g.globalAlpha = 1; }
 function desenha() {
+  if (naLua() && LUAC.t < 0) { g.setTransform(k, 0, 0, k, 0, 0); desLunar(); if (VIA.t >= 0) desVia(); return; }
   F2 = S.fase > 1; const p = S.foco ? iso(S.foco.x, S.foco.y) : iso(eu.x, eu.y), lado = (v, a, b) => a > b ? (a + b) / 2 : lim(v, a, b); const cv = S.foco ? .09 : .14; alvoCam.x += (p[0] - W / 2 - alvoCam.x) * cv; alvoCam.y += (p[1] - H * (.5 - (1 - zoom) * .1) + 4 - alvoCam.y) * cv;
   if (CENA) cameraCena(); else { alvoCam.x = lado(alvoCam.x, -640, (S.lab ? 1700 : PATIO.tem() ? 1340 : F2 ? 1060 : 640) - W); alvoCam.y = lado(alvoCam.y, -380 - H * (1 - zoom) * .5, (S.lab ? 760 : F2 ? 640 : 520) - H * .62); cam.x = enc(alvoCam.x); cam.y = enc(alvoCam.y); }
   g.setTransform(k, 0, 0, k, 0, 0); if (LUAC.t >= 0) { desLua(); return; } g.imageSmoothingEnabled = false; g.imageSmoothingQuality = 'low'; g.fillStyle = '#b2e06c'; g.fillRect(0, 0, W, H); chaoMundo();
@@ -156,7 +158,7 @@ function desenha() {
   if (S.poleiro) zona(CESTO, S.leva < cap() && !S.bat, F2 ? '#b9c6d8' : '#a5602c', ''); if (S.oficina) zona(BANCADA, postos().some(podeF), '#ffb52e', 'oficina');
   if (S.cidade) for (const p of ['ovo', 'pint']) zona(CID.zona[p], (p === 'ovo' ? S.leva : S.pint) > 0 && S.cidade[p] < val('prat'), claro, IC_P[p], S.cidade.quer === p); if (S.heli) { const E = S.heli.enc; zona(HELI.carga, E ? E.ovo > 0 && S.leva > 0 || E.pint > 0 && S.pint > 0 : S.heli.voo <= 0, E ? '#d7ff6a' : '#ffd84a', 'encomenda', true); } if (S.data) { const D = S.data; zona(DAT.pega, D.est > 0 && D.leva < val('maleta'), '#7dffc0', 'dados'); zona(DAT.fog, !NAVE.est && !parou('fog') && (D.leva > 0 || D.tan >= custoT()), '#ffb52e', 'foguete', D.tan >= custoT()); if (D.ops) zona(DAT.ops, D.leva > 0 && !ordemAtiva() && !parou('ops'), '#a98bff', 'camera'); }
   if (S.lab) { const L = S.lab, cheio = L.tan >= custoC(); zona(LAB.fus, !FUS.est && !parou('fus'), '#7dffc0', cheio ? 'lab' : 'dados', cheio || S.data.leva > 0); zona(LAB.alb, true, '#ffe27a', 'album'); if (L.esc) zona(LAB.pista, !TRE.id && !!alunaE(), '#ffb52e', 'escola', !TRE.id && !!alunaE()); if (L.sim) zona(LAB.sim, !!SIMU.id && !parou('sim'), '#a98bff', 'sim', !!SIMU.id); }
-  if (S.lab && !NAVL.est) { const f = rumo().fase; if (f && f !== 'obra') zona(obraR(), true, '#ffd84a', 'nave', f === 'embarque'); }
+  if (S.lab && !NAVL.est) { const f = rumo().fase; if (podeLua()) zonaIda(obraR()); else if (f && f !== 'obra') zona(obraR(), true, '#ffd84a', 'nave', f === 'embarque'); }
   if (S.usina) { zona(USINA.bat, S.bat < USINA.leva && S.usina.some(c => c >= 1), '#d7ff6a', ''); for (const t of tomadas()) zona(TOMADAS[t], S.bat > 0 || S.turbo[t] > 0, '#d7ff6a', 'raio', S.bat > 0 && !S.turbo[t]); }
   const vis = placas.filter(q => q.ve() && q.pago < q.preco); for (const q of vis) chaoZona(q, '#2a2140', '#ffffff', q.pago / q.preco);
   /* pontos até o alvo */
@@ -245,6 +247,6 @@ function desenha() {
   const manche = (X, Y, a, c) => { const r = raio(); circ(X, Y, r, '#ffffff', .35); g.strokeStyle = '#ffffff'; g.lineWidth = 2 / zoom; g.beginPath(); g.arc(X, Y, r, 0, 7); g.stroke(); circ(a, c, 10.5 / zoom, '#ffffff'); circ(a, c, 8 / zoom, F2 ? NEON : '#ffd84a'); };
   if (toque && toque.arr) { const e = dpr / k, X = toque.x * e, Y = toque.y * e; manche(X, Y, X + entrada.x * raio(), Y + entrada.y * raio()); }
   else if (!mexeu && !CENA) { const X = W / 2, Y = H - 196 * dpr / k; manche(X, Y, X, Y); escreve(g, 'Arraste para andar', X, Y + raio() + 4 / zoom, '#ffffff', .8 / zoom, .5, TINTA); }
-  desenhaCena();
+  desenhaCena(); if (VIA.t >= 0) desVia();
   if (S.clarao > 0) { g.fillStyle = 'rgba(255,255,255,' + S.clarao + ')'; g.fillRect(0, 0, W, H); S.clarao -= .02; }
 }

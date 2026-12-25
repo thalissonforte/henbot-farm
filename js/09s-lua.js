@@ -29,7 +29,7 @@ function desTripulacao(bota) {
 /* ---------- a chegada, em tela cheia ---------- */
 const TL = { voa: 3.4, pousa: 2.4, desce: 5.2 }, LUAT = TL.voa + TL.pousa + TL.desce;
 function chegaLua(pr) { LUAC.pr = pr; if (!noLaco) { fimLua(); return; } LUAC.t = 0; toque = null; entrada = { x: 0, y: 0 }; eu.rota = null; S.foco = null; fecha(); $('faixa').hidden = true; document.body.classList.add('cena', 'lua'); }
-function fimLua() { LUAC.t = -1; LUAC.vai = []; document.body.classList.remove('cena', 'lua'); S.fim = true; atualizaTopo(); if (noLaco) aviso('A granja chegou à Lua!', 'A viagem rendeu $' + dinheiro(LUAC.pr) + '. Você completou esta parte da granja! A granja lunar está em construção.', 'Continuar', () => { festa(eu.x, eu.y, 90); salva(); }); }
+function fimLua() { LUAC.t = -1; LUAC.vai = []; document.body.classList.remove('cena', 'lua'); S.fim = true; atualizaTopo(); if (noLaco) aviso('A granja chegou à Lua!', 'A viagem rendeu $' + dinheiro(LUAC.pr) + '. Agora começa a granja lunar, do zero e com outra moeda. A Terra continua rendendo.', 'Descer na Lua', () => { festa(eu.x, eu.y, 90); salva(); entraLua(); }); }
 const pulaLua = () => { if (LUAC.t > 1.2) LUAC.t = Math.max(LUAC.t, LUAT); };
 function andaLua(dt) { const a = LUAC.t; LUAC.t += dt; const p = TL.voa + TL.pousa; if (a < p && LUAC.t >= p) som('paulada'); if (a < p + 2.6 && LUAC.t >= p + 2.6) som('grande'); if (LUAC.t >= LUAT + .6) fimLua(); }
 function desLua() {

@@ -10,7 +10,8 @@ tela.addEventListener('pointermove', e => {
 });
 const larga = e => {
   if (!toque || e.pointerId !== toque.id) return;
-  if (!toque.arr && performance.now() - toque.t < 350 && e.type === 'pointerup') { const q = k / dpr; if (tocaPresente(e.clientX / q, e.clientY / q)) { toque = null; return; } if (tocaPessoa(e.clientX / q + cam.x, e.clientY / q + cam.y)) { toque = null; return; } const X = (e.clientX / q + cam.x) / 16, Y = (e.clientY / q + cam.y) / 8; const x = (X + Y) / 2, y = (Y - X) / 2; const L = loteEm(x, y); if (L && !L.tem()) tocaLote(L); else { const [a, b, c, d] = limites(); eu.rota = caminho(eu, { x: lim(x, a + .4, c - .4), y: lim(y, b + .4, d - .4) }); } }
+  if (naLua()) { if (!toque.arr && performance.now() - toque.t < 350 && e.type === 'pointerup') { const q = k / dpr, X = (e.clientX / q + cam.x) / 16, Y = (e.clientY / q + cam.y) / 8; tocaLua((X + Y) / 2, (Y - X) / 2); } }
+  else if (!toque.arr && performance.now() - toque.t < 350 && e.type === 'pointerup') { const q = k / dpr; if (tocaPresente(e.clientX / q, e.clientY / q)) { toque = null; return; } if (tocaPessoa(e.clientX / q + cam.x, e.clientY / q + cam.y)) { toque = null; return; } const X = (e.clientX / q + cam.x) / 16, Y = (e.clientY / q + cam.y) / 8; const x = (X + Y) / 2, y = (Y - X) / 2; const L = loteEm(x, y); if (L && !L.tem()) tocaLote(L); else { const [a, b, c, d] = limites(); eu.rota = caminho(eu, { x: lim(x, a + .4, c - .4), y: lim(y, b + .4, d - .4) }); } }
   toque = null; entrada = { x: 0, y: 0 };
 };
 tela.addEventListener('pointerup', larga); tela.addEventListener('pointercancel', larga); tela.addEventListener('lostpointercapture', larga);
